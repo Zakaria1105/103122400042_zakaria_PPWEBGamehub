@@ -1,0 +1,80 @@
+### GAMEHUB NestJS REST API — Pengujian REST Client (VS Code)
+### Pastikan server berjalan: cd backend && npm run start:dev
+
+@baseUrl = http://localhost:3001
+
+### 1. GET seluruh game (Harapan: 200 OK, array 16 game awal)
+GET {{baseUrl}}/games
+Accept: application/json
+
+### 2. GET detail satu game berdasarkan ID (Harapan: 200 OK)
+GET {{baseUrl}}/games/elden-ring
+Accept: application/json
+
+### 3. POST menambahkan game baru (Harapan: 201 Created)
+POST {{baseUrl}}/games
+Content-Type: application/json
+
+{
+  "title": "Hollow Knight: Silksong",
+  "tagline": "Petualangan metroidvania cepat bersama Hornet.",
+  "description": "Sekuel penuh aksi dari Hollow Knight dengan pergerakan akrobatik, kerajaan baru yang misterius, serta pertarungan boss yang menantang.",
+  "genres": ["Action", "Adventure"],
+  "developer": "Team Cherry",
+  "publisher": "Team Cherry",
+  "releaseISO": "2025-09-04",
+  "platform": "Windows PC",
+  "rating": 4.9,
+  "sizeGB": 12,
+  "popularity": 94,
+  "tag": "BARU",
+  "isNew": true,
+  "isFeatured": true
+}
+
+### 4. PATCH memperbarui data game (Harapan: 200 OK)
+PATCH {{baseUrl}}/games/hollow-knight-silksong
+Content-Type: application/json
+
+{
+  "rating": 5.0,
+  "sizeGB": 15,
+  "tag": "TRENDING"
+}
+
+### 5. DELETE menghapus game (Harapan: 200 OK)
+DELETE {{baseUrl}}/games/hollow-knight-silksong
+Accept: application/json
+
+### 6. GET ID yang tidak ditemukan — Uji NotFoundException (Harapan: 404 Not Found)
+GET {{baseUrl}}/games/id-tidak-ada-123
+Accept: application/json
+
+### 7. POST dengan data tidak valid — Uji ValidationPipe DTO (Harapan: 400 Bad Request)
+POST {{baseUrl}}/games
+Content-Type: application/json
+
+{
+  "title": "A",
+  "description": "Terlalu pendek",
+  "genres": [],
+  "developer": "",
+  "releaseISO": "bukan-tanggal",
+  "rating": 9.5,
+  "sizeGB": 0,
+  "extraUnknownField": "tidak diizinkan"
+}
+
+### 8. POST data duplikat — Uji ConflictException (Harapan: 409 Conflict)
+POST {{baseUrl}}/games
+Content-Type: application/json
+
+{
+  "title": "Elden Ring",
+  "description": "Percobaan menambahkan judul game yang sudah terdaftar di katalog GAMEHUB.",
+  "genres": ["Action", "RPG"],
+  "developer": "FromSoftware",
+  "releaseISO": "2022-02-24",
+  "rating": 4.8,
+  "sizeGB": 60
+}
