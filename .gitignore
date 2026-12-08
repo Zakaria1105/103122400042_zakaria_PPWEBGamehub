@@ -20,7 +20,7 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Env (proyek ini tidak memakai env, tetap diabaikan untuk keamanan)
+# Env (abaikan file secret .env termasuk backend/.env, kecuali .env.example)
 .env
 .env.*
 !.env.example
