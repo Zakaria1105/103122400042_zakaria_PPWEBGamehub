@@ -22,8 +22,8 @@ const REQ_ROWS = [
 function RequirementTable({ title, requirements, idSuffix }) {
   const safeReq = requirements ?? {};
   return (
-    <div className="rounded-2xl border border-hub-line bg-hub-surface/70 p-4">
-      <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-hub-purple" id={`${idSuffix}-title`}>
+    <div className="rounded-2xl border border-hub-line bg-white/[0.03] p-4">
+      <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-hub-crimson" id={`${idSuffix}-title`}>
         {title}
       </h3>
       <table className="req-table mt-2" aria-labelledby={`${idSuffix}-title`}>
@@ -129,10 +129,10 @@ export default function GameDetailsModal({
           <h2 className="mt-3 font-heading text-2xl leading-tight text-hub-text sm:text-3xl" id="game-modal-title">
             {game.title}
           </h2>
-          {game.tagline ? <p className="mt-1 text-sm font-semibold text-hub-purple">{game.tagline}</p> : null}
+          {game.tagline ? <p className="mt-1 text-sm font-semibold text-hub-crimson">{game.tagline}</p> : null}
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-hub-muted">{game.description}</p>
 
-          <dl className="fact-list fact-list-3 mt-5 rounded-2xl border border-hub-line bg-hub-surface/70 p-4">
+          <dl className="fact-list fact-list-3 mt-5 rounded-2xl border border-hub-line bg-white/[0.03] p-4">
             <div>
               <dt>Developer</dt>
               <dd>{game.developer}</dd>
@@ -174,7 +174,7 @@ export default function GameDetailsModal({
                 aria-selected={tab === item.id}
                 aria-controls={`panel-${item.id}`}
                 tabIndex={tab === item.id ? 0 : -1}
-                className="modal-tab min-h-[40px]"
+                className="modal-tab min-h-[44px]"
                 onClick={() => setTab(item.id)}
               >
                 {item.label}
@@ -184,7 +184,7 @@ export default function GameDetailsModal({
 
           {tab === 'info' ? (
             <div className="mt-4" role="tabpanel" id="panel-info" aria-labelledby="tab-info" tabIndex={0}>
-              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-hub-purple">Fitur utama</h3>
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-hub-crimson">Fitur utama</h3>
               {features.length > 0 ? (
                 <ul className="mt-3 grid gap-2 text-sm text-hub-text/90 sm:grid-cols-2">
                   {features.map((feature) => (
@@ -199,7 +199,7 @@ export default function GameDetailsModal({
               )}
               <div className="mt-5 rounded-xl border border-hub-line bg-hub-surface/65 p-4 text-xs leading-relaxed text-hub-muted">
                 <strong className="text-hub-text">Sumber data katalog.</strong> Data game disajikan
-                melalui backend NestJS (penyimpanan array dalam memori) dengan artwork tersimpan lokal
+                melalui backend NestJS + Prisma ORM (PostgreSQL) dengan artwork tersimpan lokal
                 pada proyek GAMEHUB.
               </div>
             </div>

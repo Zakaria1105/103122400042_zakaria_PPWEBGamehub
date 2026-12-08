@@ -160,7 +160,7 @@ export default function GameManagerModal({
               {isEdit ? `EDIT GAME: ${initialGame.title}` : 'TAMBAH GAME BARU'}
             </h2>
             <p className="mt-1 text-xs text-hub-muted">
-              Fasilitas demo pengelolaan CRUD untuk tugas NestJS MVC (disimpan pada array memori backend).
+              Fasilitas pengelolaan CRUD untuk tugas NestJS + Prisma ORM (tersimpan permanen di PostgreSQL).
             </p>
           </div>
 
@@ -368,7 +368,7 @@ export default function GameManagerModal({
                 onChange={(e) => updateField('tag', e.target.value)}
               >
                 {TAG_OPTIONS.map((tag) => (
-                  <option key={tag} value={tag} className="bg-[#181226] text-[#f5f3ff]">
+                  <option key={tag} value={tag} className="bg-[#0f0b10] text-[#faf5f7]">
                     {tag}
                   </option>
                 ))}
@@ -382,7 +382,7 @@ export default function GameManagerModal({
                 type="checkbox"
                 checked={form.isNew}
                 onChange={(e) => updateField('isNew', e.target.checked)}
-                className="h-4 w-4 accent-[#7c3aed]"
+                className="h-4 w-4 accent-[#e11d48]"
               />
               <span>Tampilkan di Rilis Baru</span>
             </label>
@@ -392,7 +392,7 @@ export default function GameManagerModal({
                 type="checkbox"
                 checked={form.isFeatured}
                 onChange={(e) => updateField('isFeatured', e.target.checked)}
-                className="h-4 w-4 accent-[#7c3aed]"
+                className="h-4 w-4 accent-[#e11d48]"
               />
               <span>Tampilkan di Featured Slider</span>
             </label>

@@ -4,7 +4,7 @@ import { AlertIcon, CheckIcon, CloseIcon, InfoIcon } from './Icon';
 const TONE_META = {
   success: { Icon: CheckIcon, color: 'text-hub-success' },
   error: { Icon: AlertIcon, color: 'text-hub-error' },
-  info: { Icon: InfoIcon, color: 'text-hub-purple' },
+  info: { Icon: InfoIcon, color: 'text-hub-crimson' },
 };
 
 export default function Toast({ toast, onDismiss }) {
@@ -26,7 +26,7 @@ export default function Toast({ toast, onDismiss }) {
       <p className="flex-1 text-hub-text">{toast.message}</p>
       <button
         type="button"
-        className="inline-grid min-h-[32px] min-w-[32px] place-items-center rounded-lg p-1 text-hub-muted transition hover:bg-white/10 hover:text-white"
+        className="inline-grid min-h-[44px] min-w-[44px] -my-2 -mr-2 place-items-center rounded-lg p-1 text-hub-muted transition hover:bg-white/10 hover:text-white"
         onClick={onDismiss}
         aria-label="Tutup notifikasi"
       >

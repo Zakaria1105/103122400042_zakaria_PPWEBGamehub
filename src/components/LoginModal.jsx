@@ -135,7 +135,7 @@ export default function LoginModal({ onClose }) {
                 />
                 <button
                   type="button"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[0.68rem] font-bold uppercase text-hub-cyan hover:bg-white/10"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[0.68rem] font-bold uppercase text-hub-crimson hover:bg-white/10"
                   onClick={() => setShowPassword((visible) => !visible)}
                   aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                   aria-pressed={showPassword}
@@ -156,12 +156,12 @@ export default function LoginModal({ onClose }) {
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <label className="flex items-center gap-2 text-hub-muted" htmlFor="login-remember">
-                <input id="login-remember" type="checkbox" className="h-4 w-4 accent-[#7c3aed]" />
+                <input id="login-remember" type="checkbox" className="h-4 w-4 accent-[#e11d48]" />
                 Ingat saya
               </label>
               <button
                 type="button"
-                className="font-semibold text-hub-cyan hover:text-white"
+                className="font-semibold text-hub-crimson hover:text-white"
                 onClick={() => showInfo('Fitur lupa kata sandi belum tersedia pada demo lokal ini.')}
               >
                 Lupa kata sandi?
@@ -185,7 +185,7 @@ export default function LoginModal({ onClose }) {
             Belum punya akun?{' '}
             <button
               type="button"
-              className="font-semibold text-hub-cyan hover:text-white"
+              className="font-semibold text-hub-crimson hover:text-white"
               onClick={() =>
                 showInfo(
                   'Pendaftaran akun dinonaktifkan: GAMEHUB adalah demo frontend tanpa backend atau layanan autentikasi.',

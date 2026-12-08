@@ -47,7 +47,7 @@ export default function DeleteConfirmModal({ game, deleting = false, onConfirm, 
           <code className="rounded bg-hub-surface px-1.5 py-0.5 text-xs text-hub-soft">
             DELETE /games/{game.id}
           </code>
-          . Tindakan ini langsung memperbarui katalog aktif di memori server.
+          . Tindakan ini langsung menghapus data secara permanen dari database PostgreSQL.
         </p>
 
         <div className="mt-6 flex flex-wrap justify-end gap-2.5 border-t border-hub-line pt-4">
