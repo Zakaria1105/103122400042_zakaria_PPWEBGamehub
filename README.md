@@ -1,16 +1,17 @@
-# GAMEHUB — Fullstack PC Game Catalog (React + NestJS MVC)
+# GAMEHUB — Fullstack PC Game Catalog (React + NestJS + PostgreSQL + Prisma ORM)
 
-Platform katalog game PC modern dengan tema **Dark Purple Immersive Gaming** yang mengintegrasikan frontend **React 19 + Vite 8 + Tailwind CSS 4** dengan backend **NestJS REST API (MVC)** sesuai panduan Tugas Bab 9 Pemrograman Web.
+Platform katalog game PC modern bertema **Dark Purple Immersive Gaming** yang mengintegrasikan frontend **React 19 + Vite 8 + Tailwind CSS 4** dengan backend **NestJS REST API + PostgreSQL + Prisma ORM** sesuai panduan **Tugas Bab 10 Pemrograman Web** (lanjutan dari proyek GAMEHUB Bab 2–9).
 
 ---
 
 ## 1. Deskripsi Project
 
-**GAMEHUB** menyediakan pengalaman eksplorasi katalog game PC yang sinematik, responsif, dan aksesibel:
-- **Redesign UI/UX Dark Purple** berbasis hasil riset **UI/UX Pro Max** (`design-system/gamehub/MASTER.md`, tipografi `Russo One` + `Chakra Petch`, target sentuh >= 44×44px, ikon SVG penuh tanpa emoji, dan kontras teks tinggi).
-- **Motion Storytelling** yang mengadaptasi prinsip **Huggo Tape Template**: *scroll progress energy trail*, *scroll-triggered reveal*, serta *velocity-reactive kinetic marquee* (`EnergyRibbon`) dengan dukungan penuh `prefers-reduced-motion` dan *cleanup* aman untuk React StrictMode.
-- **Backend NestJS MVC** dengan resource `games`, penyimpanan **array dalam memori** berisi 16 game awal GAMEHUB (tanpa database/ORM), operasi CRUD lengkap, validasi DTO berbasis `class-validator` + `ValidationPipe` global, *exception handling* (`NotFoundException` & `ConflictException`), dan CORS untuk frontend Vite.
-- **Integrasi Frontend–Backend Fullstack** lengkap dengan modal **Kelola Game** (tambah, edit, dan konfirmasi hapus game langsung dari UI tanpa reload halaman) sambil mempertahankan seluruh 18 fitur bawaan GAMEHUB (pencarian, filter 10 genre, sorting, favorit `localStorage`, featured slider, detail modal 3 tab, lightbox, rilis baru, pusat unduh artwork lokal, login & newsletter demo).
+**GAMEHUB** menyediakan pengalaman eksplorasi dan pengelolaan katalog game PC yang sinematik, responsif (Desktop & Mobile), aksesibel, serta tersimpan secara **permanen di database PostgreSQL**:
+
+- **Desain UI/UX Dark Purple** berbasis riset **UI/UX Pro Max** (`design-system/gamehub/MASTER.md`, tipografi `Russo One` + `Chakra Petch`, target sentuh ≥ 44×44px, ikon SVG penuh tanpa emoji, dan kontras teks tinggi).
+- **Motion Storytelling** dengan *scroll progress energy trail*, *scroll-triggered reveal*, serta *velocity-reactive kinetic marquee* (`EnergyRibbon`) dengan dukungan penuh `prefers-reduced-motion` dan *cleanup* aman untuk React StrictMode.
+- **Backend NestJS + Prisma ORM + PostgreSQL** dengan model utama `Game` (30 field lengkap sesuai kontrak frontend), `PrismaModule` & `PrismaService` sebagai singleton provider via Dependency Injection, migrasi awal `init_games`, seeding otomatis 16 game awal berbasis `upsert`, operasi CRUD permanen (`this.prisma.game.*`), penanganan error Prisma (`P2025` → `404 NotFoundException`, `P2002` → `409 ConflictException`), validasi DTO berbasis `class-validator` + global `ValidationPipe`, serta endpoint statistik lanjutan `GET /games/stats`.
+- **Integrasi Frontend–Backend Fullstack** lengkap dengan modal **Kelola Game** (tambah, edit, dan konfirmasi hapus game langsung dari UI tanpa reload halaman) sambil mempertahankan seluruh fitur bawaan GAMEHUB (pencarian, filter 10 genre, sorting, favorit `localStorage`, featured slider, detail modal 3 tab, lightbox, rilis baru, pusat unduh artwork lokal, login & newsletter demo).
 
 ---
 
@@ -28,17 +29,18 @@ Platform katalog game PC modern dengan tema **Dark Purple Immersive Gaming** yan
 
 ---
 
-## 3. Teknologi Backend
+## 3. Teknologi Backend & Database
 
 | Bagian | Teknologi |
 | --- | --- |
-| Runtime | Node.js 24 LTS (disarankan sesuai materi perkuliahan) |
-| Framework | NestJS 11 (`@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`) |
+| Runtime | Node.js 24 LTS (`v24.21.0`) |
+| Framework | NestJS 11 (`@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, `@nestjs/config`) |
 | Bahasa | TypeScript 5 |
-| Arsitektur | MVC Adaptasi NestJS (Module, Controller, Service, Entity, DTO) |
+| Database | PostgreSQL 19 lokal (`gamehub_db`) |
+| ORM | Prisma ORM `6.19.3` (`prisma`, `@prisma/client`) |
+| Arsitektur | NestJS Modular DI (`AppModule`, `ConfigModule`, `PrismaModule`, `GamesModule`) |
 | Validasi | `class-validator`, `class-transformer`, `@nestjs/mapped-types`, global `ValidationPipe` |
-| Penyimpanan | Array dalam memori (`private games: Game[]`) — tanpa database/ORM |
-| Pengujian | REST Client (`backend/test/games.http`) & Jest (`games.service.spec.ts`) |
+| Pengujian | REST Client (`backend/test/games.http`), Jest (`games.service.spec.ts`), dan uji persistensi restart server |
 
 ---
 
@@ -46,82 +48,94 @@ Platform katalog game PC modern dengan tema **Dark Purple Immersive Gaming** yan
 
 ```text
 gamehub/
-├── backend/                              # Backend NestJS REST API (port 3001)
+├── backend/                              # Backend NestJS + Prisma + PostgreSQL (port 3001)
+│   ├── prisma/
+│   │   ├── migrations/
+│   │   │   └── 20261208154325_init_games/
+│   │   │       └── migration.sql         # DDL tabel "Game" + indeks PostgreSQL
+│   │   ├── schema.prisma                 # Model utama Game (30 field)
+│   │   └── seed.ts                       # Seed 16 game awal GAMEHUB via upsert
 │   ├── src/
+│   │   ├── prisma/
+│   │   │   ├── prisma.module.ts          # Global PrismaModule
+│   │   │   └── prisma.service.ts         # Singleton PrismaClient + lifecycle hooks
 │   │   ├── games/
 │   │   │   ├── data/
-│   │   │   │   └── initial-games.ts      # 16 data awal GAMEHUB
+│   │   │   │   └── initial-games.ts      # Sumber data 16 game untuk seed PostgreSQL
 │   │   │   ├── dto/
 │   │   │   │   ├── create-game.dto.ts    # Validasi POST (class-validator)
 │   │   │   │   └── update-game.dto.ts    # Validasi PATCH (PartialType)
 │   │   │   ├── entities/
-│   │   │   │   └── game.entity.ts        # Kontrak data Game
-│   │   │   ├── games.controller.ts       # Routing HTTP + Dependency Injection
-│   │   │   ├── games.module.ts           # Registrasi controller & provider
-│   │   │   ├── games.service.ts          # Logika CRUD in-memory + Exceptions
-│   │   │   └── games.service.spec.ts     # Unit test CRUD & exception
-│   │   ├── app.module.ts
-│   │   └── main.ts                       # Port 3001, CORS, global ValidationPipe
+│   │   │   │   └── game.entity.ts        # Kontrak data Game & GameStats
+│   │   │   ├── games.controller.ts       # CRUD controller (tak berubah) + GET /games/stats
+│   │   │   ├── games.module.ts           # Registrasi controller, service & PrismaModule
+│   │   │   ├── games.service.ts          # Logika CRUD + getStats() berbasis Prisma ORM
+│   │   │   └── games.service.spec.ts     # Unit test Jest dengan mock PrismaService (7 test)
+│   │   ├── app.module.ts                 # ConfigModule + PrismaModule + GamesModule
+│   │   └── main.ts                       # Port 3001, CORS, ValidationPipe, ShutdownHooks
 │   ├── test/
-│   │   └── games.http                    # 8 skenario pengujian REST Client
+│   │   └── games.http                    # 10 skenario REST Client (CRUD, stats, persistensi, error)
+│   ├── .env                              # Koneksi PostgreSQL lokal (diabaikan Git)
+│   ├── .env.example                      # Template variabel lingkungan backend
 │   ├── nest-cli.json
 │   ├── package.json
 │   ├── tsconfig.json
+│   ├── tsconfig.build.json
 │   └── README.md
 ├── design-system/
-│   └── gamehub/                          # Hasil generate UI/UX Pro Max
-│       ├── MASTER.md
-│       ├── tokens.css
-│       └── tokens.json
+│   └── gamehub/                          # Design System Dark Purple (UI/UX Pro Max)
 ├── docs/
 │   └── screenshots/
-│       ├── frontend/
-│       ├── backend/
-│       ├── rest-client/
-│       └── CHECKLIST.md
+│       ├── database/                     # Bukti PostgreSQL, migrasi & seed
+│       ├── backend/                      # Bukti terminal NestJS, build, test, restart
+│       ├── rest-client/                  # Bukti pengujian endpoint REST Client
+│       ├── frontend/                     # Tampilan Desktop & Mobile Dark Purple
+│       └── CHECKLIST.md                  # Daftar lengkap tangkapan layar Tugas Bab 10
 ├── public/
 │   └── images/                           # Aset lokal WebP & fallback SVG
-├── src/
-│   ├── components/                       # Komponen UI Dark Purple + Kelola Game
-│   │   ├── EnergyRibbon.jsx
-│   │   ├── GameManagerModal.jsx
-│   │   ├── DeleteConfirmModal.jsx
-│   │   └── ... (seluruh komponen GAMEHUB)
-│   ├── data/games.js
-│   ├── hooks/
-│   │   ├── useGames.js                   # State & aksi CRUD REST API
-│   │   ├── useFavorites.js
-│   │   └── useDialog.js
-│   ├── scripts/
-│   │   ├── jquery-effects.js
-│   │   └── motion-engine.js
-│   ├── services/
-│   │   └── gamesApi.js                   # Klien HTTP ke http://localhost:3001
-│   ├── styles/
-│   │   ├── index.css
-│   │   ├── components.css
-│   │   └── responsive.css
-│   └── App.jsx
+├── src/                                  # Frontend React 19 + Vite 8 + Tailwind CSS 4
 ├── .env                                  # VITE_API_URL=http://localhost:3001
 ├── .env.example
-├── index.html
+├── .gitignore                            # Mengabaikan .env & backend/.env (kecuali .env.example)
 ├── package.json
 └── README.md
 ```
 
 ---
 
-## 5. Cara Instalasi Dependency
+## 5. Prasyarat & Setup Database PostgreSQL Lokal
 
-Prasyarat: **Node.js 24 LTS** (minimal Node 20.19+ untuk Vite 8) dan npm.
+Prasyarat: **Node.js 24 LTS** (minimal Node 20.19+), npm, dan **PostgreSQL lokal** (service aktif di port `5432`).
 
+### A. Buat Database PostgreSQL
+Pastikan service PostgreSQL aktif (mis. `postgresql-x64-19`), lalu buat database `gamehub_db`:
+```sql
+CREATE DATABASE gamehub_db;
+```
+
+### B. Konfigurasi Environment Variable Backend
+Salin `backend/.env.example` menjadi `backend/.env`, lalu isi password PostgreSQL lokal Anda:
+```env
+DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/gamehub_db?schema=public"
+PORT=3001
+CORS_ORIGIN="http://localhost:5173,http://127.0.0.1:5173"
+```
+> File `.env` dan `backend/.env` otomatis diabaikan oleh `.gitignore` agar kredensial tidak pernah masuk ke repository Git.
+
+### C. Instalasi Dependency, Migrasi & Seed
 ```bash
 # 1. Instalasi dependency frontend (di root proyek)
 npm install
 
-# 2. Instalasi dependency backend NestJS
+# 2. Instalasi dependency backend
 cd backend
 npm install
+
+# 3. Jalankan migrasi Prisma untuk membentuk tabel "Game" di gamehub_db
+npx prisma migrate dev --name init_games
+
+# 4. Seed 16 data game awal GAMEHUB (aman dijalankan berulang karena memakai upsert)
+npx prisma db seed
 ```
 
 ---
@@ -130,7 +144,7 @@ npm install
 
 Buka dua terminal terpisah:
 
-**Terminal 1 — Backend NestJS (`http://localhost:3001`):**
+**Terminal 1 — Backend NestJS + Prisma (`http://localhost:3001`):**
 ```bash
 cd backend
 npm run start:dev
@@ -141,14 +155,15 @@ npm run start:dev
 npm run dev
 ```
 
-Build produksi:
+**Build & Pengujian Produksi:**
 ```bash
-# Build frontend
+# Build frontend (root)
 npm run build
 
-# Build backend
+# Build & Unit Test backend
 cd backend
 npm run build
+npm test
 ```
 
 ---
@@ -159,64 +174,82 @@ Base URL: `http://localhost:3001`
 
 | HTTP Method | Endpoint | Fungsi | Status Sukses | Status Error |
 | --- | --- | --- | --- | --- |
-| `GET` | `/games` | Mengambil seluruh daftar game | `200 OK` | — |
+| `GET` | `/games` | Mengambil seluruh daftar game dari PostgreSQL | `200 OK` | — |
+| `GET` | `/games/stats` | Statistik katalog (`count`, `aggregate`, `where`) | `200 OK` | — |
 | `GET` | `/games/:id` | Mengambil detail 1 game berdasarkan ID | `200 OK` | `404 Not Found` |
-| `POST` | `/games` | Menambahkan game baru ke katalog | `201 Created` | `400 Bad Request`, `409 Conflict` |
+| `POST` | `/games` | Menambahkan game baru ke PostgreSQL | `201 Created` | `400 Bad Request`, `409 Conflict` |
 | `PATCH` | `/games/:id` | Memperbarui sebagian/seluruh field game | `200 OK` | `400 Bad Request`, `404 Not Found`, `409 Conflict` |
-| `DELETE` | `/games/:id` | Menghapus game dari katalog | `200 OK` | `404 Not Found` |
+| `DELETE` | `/games/:id` | Menghapus game dari PostgreSQL | `200 OK` | `404 Not Found` |
 
----
-
-## 8. Penjelasan Arsitektur Backend
-
-### A. Operasi CRUD (`GamesService`)
-- `create(createGameDto)`: Membuat slug ID otomatis (atau memakai ID opsional), memeriksa duplikasi judul/ID (`ConflictException`), membentuk entitas `Game` lengkap beserta timestamp `createdAt` & `updatedAt`, lalu menyimpannya ke array.
-- `findAll()`: Mengembalikan seluruh daftar game yang diurutkan berdasarkan popularitas dan judul.
-- `findOne(id)`: Mencari game berdasarkan `id`; melempar `NotFoundException` (404) bila tidak ditemukan.
-- `update(id, updateGameDto)`: Memvalidasi keberadaan game (`NotFoundException`) dan mencegah bentrok judul (`ConflictException`), lalu memperbarui field yang dikirim beserta `updatedAt`.
-- `remove(id)`: Menghapus game dari array dan mengembalikan pesan konfirmasi serta objek yang dihapus.
-
-### B. DTO & Validasi (`CreateGameDto`, `UpdateGameDto`)
-Menggunakan `class-validator` dengan lebih dari tiga aturan validasi berbeda (`@IsString`, `@MinLength`, `@MaxLength`, `@IsArray`, `@ArrayMinSize`, `@IsIn`, `@IsNumber`, `@Min`, `@Max`, `@IsDateString`, `@IsBoolean`, `@IsOptional`).
-`ValidationPipe` diaktifkan secara global di `backend/src/main.ts` dengan opsi:
-- `transform: true` — mengonversi payload menjadi instance DTO dan tipe angka secara otomatis.
-- `whitelist: true` — menghapus properti liar yang tidak ada di DTO.
-- `forbidNonWhitelisted: true` — langsung menolak request dengan status `400 Bad Request` bila terdapat properti tidak dikenal.
-
-### C. Dependency Injection
-`GamesController` tidak pernah membuat instance `new GamesService()`. Service disuntikkan melalui constructor:
-```typescript
-constructor(private readonly gamesService: GamesService) {}
+### Contoh Respons `GET /games/stats` (Query Lanjutan — Nilai Tambah)
+Menggunakan Prisma `count()`, `count({ where })`, dan `aggregate({ _avg, _sum })`:
+```json
+{
+  "totalGames": 16,
+  "featuredCount": 3,
+  "newReleasesCount": 4,
+  "averageRating": 4.64,
+  "totalSizeGB": 1394,
+  "byGenre": {
+    "Action": 12,
+    "Adventure": 9,
+    "RPG": 6,
+    "FPS": 3,
+    "Racing": 1,
+    "Horror": 3,
+    "Strategy": 0,
+    "Open World": 8,
+    "Simulation": 0,
+    "Sports": 0
+  }
+}
 ```
-NestJS IoC Container mengelola lifecycle `GamesService` sebagai singleton provider yang didaftarkan di `GamesModule`.
-
-### D. Penyimpanan Array dalam Memori
-Sesuai instruksi Tugas Bab 9, data disimpan di properti `private games: Game[]` yang diinisialisasi dari 16 game GAMEHUB (`initial-games.ts`). Tidak ada database atau ORM; saat server di-restart, data kembali ke kondisi awal 16 game.
 
 ---
 
-## 9. Cara Pengujian REST Client
+## 8. Arsitektur Backend Bab 10 (NestJS + Prisma ORM)
+
+### A. Schema Prisma (`backend/prisma/schema.prisma`)
+Model utama `Game` mendefinisikan 30 kolom yang 100% selaras dengan kontrak frontend (`src/data/games.js` & `game.entity.ts`), termasuk primary key `id` (`@id`), constraint unik `title` (`@unique`), array PostgreSQL `genres` & `features` (`String[]`), kolom `Json` untuk `screenshots` & `requirements`, timestamp otomatis `createdAt` & `updatedAt` (`@updatedAt`), serta indeks pada `popularity`, `title`, `isFeatured`, dan `isNew`.
+
+### B. `PrismaService` & `PrismaModule` (Dependency Injection)
+`PrismaService` mewarisi `PrismaClient` serta mengimplementasikan `OnModuleInit` (`$connect()`) dan `OnModuleDestroy` (`$disconnect()`). Service ini diekspor lewat `@Global() PrismaModule` lalu disuntikkan ke `GamesService`:
+```typescript
+constructor(private readonly prisma: PrismaService) {}
+```
+
+### C. Refactor `GamesService` Tanpa Mengubah CRUD `GamesController`
+- Seluruh 5 method CRUD dasar di `GamesController` (`create`, `findAll`, `findOne`, `update`, `remove`) **tidak diubah sama sekali**; hanya ditambahkan route `GET /games/stats` di atas `@Get(':id')`.
+- Penyimpanan array in-memory Bab 9 diganti penuh dengan query `this.prisma.game.*` (`findMany`, `findUniqueOrThrow`, `findFirst`, `create`, `update`, `delete`, `count`, `aggregate`).
+- Kesalahan database `Prisma.PrismaClientKnownRequestError` diterjemahkan secara aman di layer service: `P2025` → `404 NotFoundException`, `P2002` → `409 ConflictException`.
+
+---
+
+## 9. Cara Pengujian REST Client & Bukti Persistensi Restart
 
 1. Jalankan backend: `cd backend && npm run start:dev`.
-2. Buka file `backend/test/games.http` di VS Code (dengan ekstensi **REST Client**).
-3. Klik **Send Request** pada 8 skenario yang tersedia:
-   - `GET /games` (200)
-   - `GET /games/elden-ring` (200)
-   - `POST /games` (201)
-   - `PATCH /games/hollow-knight-silksong` (200)
-   - `DELETE /games/hollow-knight-silksong` (200)
-   - `GET /games/id-tidak-ada-123` (404 `NotFoundException`)
-   - `POST /games` dengan payload tidak valid (400 `ValidationPipe`)
-   - `POST /games` dengan judul duplikat `"Elden Ring"` (409 `ConflictException`)
+2. Buka `backend/test/games.http` di VS Code (ekstensi **REST Client**).
+3. Uji skenario lengkap:
+   - `#1` `GET /games` (200 — 16 game hasil seed)
+   - `#2` `GET /games/stats` (200 — statistik katalog)
+   - `#3` `GET /games/elden-ring` (200)
+   - `#4` `POST /games` (`Hollow Knight: Silksong` → 201 Created)
+   - **Uji Persistensi Restart:** Hentikan server NestJS (`Ctrl + C`), jalankan ulang `npm run start:dev`, lalu kirim `#5` `GET /games/hollow-knight-silksong` → tetap `200 OK` (data tersimpan permanen di PostgreSQL!).
+   - `#6` `PATCH /games/hollow-knight-silksong` (200 — rating `5.0`, size `15 GB`, tag `TRENDING`)
+   - `#7` `DELETE /games/hollow-knight-silksong` (200 — terhapus permanen)
+   - `#8` `GET /games/id-tidak-ada-123` (404 `NotFoundException` / `P2025`)
+   - `#9` `POST /games` payload invalid (400 `ValidationPipe`)
+   - `#10` `POST /games` judul duplikat `"Elden Ring"` (409 `ConflictException` / `P2002`)
 
 ---
 
 ## 10. Dokumentasi Screenshot
 
-Simpan tangkapan layar pengumpulan pada struktur folder berikut (lihat daftar lengkap di `docs/screenshots/CHECKLIST.md`):
-- `docs/screenshots/frontend/` — Homepage Dark Purple, Katalog, Detail Game Modal, Form Kelola Game (Tambah/Edit/Hapus).
-- `docs/screenshots/backend/` — Terminal NestJS berjalan di port 3001 dan hasil build.
-- `docs/screenshots/rest-client/` — Request & response untuk GET, POST, PATCH, DELETE, validasi DTO (400), NotFound (404), dan Conflict (409).
+Simpan tangkapan layar pengumpulan pada folder berikut (panduan rinci ada di [docs/screenshots/CHECKLIST.md](docs/screenshots/CHECKLIST.md)):
+- `docs/screenshots/database/` — Service PostgreSQL, database `gamehub_db`, tabel `Game`, hasil `prisma migrate dev` & `prisma db seed`.
+- `docs/screenshots/backend/` — Terminal NestJS aktif, hasil restart server, `npm run build`, dan `npm test`.
+- `docs/screenshots/rest-client/` — Request & response CRUD, `GET /games/stats`, bukti persistensi setelah restart, serta error 400/404/409.
+- `docs/screenshots/frontend/` — Tampilan **Desktop (1440px)** dan **Mobile (390px)** lengkap dengan tema Dark Purple dan operasi Kelola Game.
 
 ---
 
