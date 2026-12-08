@@ -16,12 +16,17 @@ export default function NewReleases({ games = [], onOpenGame, isFavorite, onTogg
 
   return (
     <section
-      className="scroll-mt-24 border-y border-hub-line bg-hub-surface/85 py-16 sm:py-20"
+      className="relative overflow-x-clip scroll-mt-24 border-y border-hub-line bg-hub-surface/60 py-16 sm:py-20"
       id="new-releases"
       aria-labelledby="new-title"
       data-reveal
     >
-      <div className="hub-container">
+      <div
+        className="ambient-orb right-[-6%] top-[14%] h-[320px] w-[320px]"
+        style={{ background: 'rgba(225, 29, 72, 0.15)' }}
+        aria-hidden="true"
+      />
+      <div className="hub-container relative z-[1]">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Baru dirilis</p>
@@ -38,7 +43,7 @@ export default function NewReleases({ games = [], onOpenGame, isFavorite, onTogg
             return (
               <article
                 key={game.id}
-                className="release-card group flex flex-col overflow-hidden rounded-2xl border border-hub-line bg-hub-card transition duration-300 hover:-translate-y-1 hover:border-hub-accent/70 hover:shadow-[0_18px_40px_rgba(124,58,237,0.24)]"
+                className="release-card group flex flex-col overflow-hidden rounded-2xl"
                 style={{ '--delay': `${index * 60}ms` }}
               >
                 <div className="cover cover-portrait">
@@ -55,7 +60,7 @@ export default function NewReleases({ games = [], onOpenGame, isFavorite, onTogg
 
                 <div className="release-info flex flex-1 flex-col justify-between p-4">
                   <div>
-                    <p className="text-[0.68rem] font-bold uppercase tracking-[0.12em] text-hub-purple">
+                    <p className="text-[0.68rem] font-bold uppercase tracking-[0.12em] text-hub-crimson">
                       {game.releaseDate}
                     </p>
                     <h3 className="mt-1 truncate font-heading text-base text-hub-text" title={game.title}>

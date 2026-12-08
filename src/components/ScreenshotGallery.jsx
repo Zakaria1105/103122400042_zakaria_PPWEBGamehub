@@ -35,7 +35,7 @@ export default function ScreenshotGallery({ games = [], onOpenLightbox }) {
           {shots.map((shot) => (
             <figure
               key={`${shot.game.id}-${shot.src}`}
-              className="shot group transition duration-300 hover:border-hub-accent/65 hover:shadow-[0_14px_34px_rgba(124,58,237,0.22)]"
+              className="shot group"
               onClick={() => onOpenLightbox(shot.game.screenshots, shot.shotIndex, shot.game.title)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
