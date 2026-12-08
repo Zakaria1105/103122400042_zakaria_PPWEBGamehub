@@ -18,25 +18,25 @@ export default function HeroSection({ games = [], onOpenGame, onOpenManage }) {
       id="home"
       aria-labelledby="hero-title"
     >
-      {/* Ambient Dark Purple cinematic lighting */}
+      {/* Ambient Obsidian Crimson cinematic lighting */}
       <div
         className="hero-blob left-[-10%] top-[-12%] h-[460px] w-[460px]"
-        style={{ background: 'rgba(124, 58, 237, 0.42)' }}
+        style={{ background: 'rgba(225, 29, 72, 0.34)' }}
         data-parallax="0.16"
         aria-hidden="true"
       />
       <div
         className="hero-blob right-[-8%] top-[22%] h-[380px] w-[380px]"
-        style={{ background: 'rgba(167, 139, 250, 0.24)', animationDelay: '1.4s' }}
+        style={{ background: 'rgba(190, 18, 60, 0.24)', animationDelay: '1.4s' }}
         data-parallax="-0.1"
         aria-hidden="true"
       />
 
-      <div className="hub-container grid items-center gap-12 lg:grid-cols-[1.12fr_0.88fr]">
+      <div className="hub-container relative z-[1] grid items-center gap-12 lg:grid-cols-[1.12fr_0.88fr]">
         <div className="max-w-2xl" style={{ animation: 'fade-up 0.65s var(--ease-cinematic) both' }}>
-          <span className="badge badge-genre border-hub-accent/50 bg-hub-accent/15 text-hub-soft">
-            <span className="h-1.5 w-1.5 rounded-full bg-hub-purple shadow-[0_0_8px_#a78bfa]" aria-hidden="true" />
-            DARK IMMERSIVE PC CATALOG · FULLSTACK NESTJS
+          <span className="badge badge-genre max-w-full whitespace-normal border-hub-accent/45 bg-hub-accent/15 text-hub-soft sm:whitespace-nowrap">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-hub-crimson shadow-[0_0_8px_#fb7185]" aria-hidden="true" />
+            OBSIDIAN LIQUID GLASS · NESTJS + PRISMA
           </span>
 
           <h1
@@ -72,24 +72,24 @@ export default function HeroSection({ games = [], onOpenGame, onOpenManage }) {
             </button>
           </div>
 
-          <dl className="mt-9 grid max-w-md grid-cols-3 gap-3">
-            <div className="rounded-2xl border border-hub-line bg-hub-card/75 px-4 py-3 backdrop-blur-sm">
-              <dt className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-hub-muted">
+          <dl className="mt-9 grid max-w-md grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="liquid-glass rounded-2xl px-3 py-3 sm:px-4">
+              <dt className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-hub-muted">
                 Judul PC
               </dt>
-              <dd className="mt-1 font-heading text-2xl font-bold text-hub-text">{totalGames}</dd>
+              <dd className="mt-1 font-heading text-xl font-bold text-hub-text sm:text-2xl">{totalGames}</dd>
             </div>
-            <div className="rounded-2xl border border-hub-line bg-hub-card/75 px-4 py-3 backdrop-blur-sm">
-              <dt className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-hub-muted">
+            <div className="liquid-glass rounded-2xl px-3 py-3 sm:px-4">
+              <dt className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-hub-muted">
                 Genre
               </dt>
-              <dd className="mt-1 font-heading text-2xl font-bold text-hub-soft">{GENRES.length}</dd>
+              <dd className="mt-1 font-heading text-xl font-bold text-hub-soft sm:text-2xl">{GENRES.length}</dd>
             </div>
-            <div className="rounded-2xl border border-hub-line bg-hub-card/75 px-4 py-3 backdrop-blur-sm">
-              <dt className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-hub-muted">
+            <div className="liquid-glass rounded-2xl px-3 py-3 sm:px-4">
+              <dt className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-hub-muted">
                 Rata Rating
               </dt>
-              <dd className="mt-1 flex items-center gap-1 font-heading text-2xl font-bold text-amber-300">
+              <dd className="mt-1 flex items-center gap-1 font-heading text-xl font-bold text-amber-300 sm:text-2xl">
                 <StarIcon size={16} filled />
                 {averageRating}
               </dd>
@@ -111,7 +111,7 @@ export default function HeroSection({ games = [], onOpenGame, onOpenManage }) {
             <button
               type="button"
               onClick={() => onOpenGame?.(heroGame.id)}
-              className="hero-cover group relative w-[min(300px,74vw)] overflow-hidden rounded-3xl border border-hub-accent/45 bg-hub-card text-left shadow-[0_28px_70px_rgba(3,1,8,0.8),0_0_40px_rgba(124,58,237,0.28)] transition duration-500 hover:border-hub-purple"
+              className="hero-cover group relative w-[min(300px,74vw)] overflow-hidden rounded-3xl border border-white/15 bg-hub-surface text-left transition duration-500 hover:border-hub-accent/65"
               aria-label={`Buka detail ${heroGame.title}`}
             >
               <div className="aspect-[2/3] w-full overflow-hidden">
@@ -126,7 +126,7 @@ export default function HeroSection({ games = [], onOpenGame, onOpenManage }) {
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
               </div>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#09070f] via-[#09070f]/80 to-transparent p-5">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#070609] via-[#070609]/82 to-transparent p-5">
                 <span className="badge badge-genre">{heroGame.genreLabel}</span>
                 <p className="hero-cover-text mt-2 font-heading text-lg text-hub-text">
                   {heroGame.title}
@@ -137,8 +137,8 @@ export default function HeroSection({ games = [], onOpenGame, onOpenManage }) {
           ) : null}
 
           {sideGame ? (
-            <div className="float-card float-card-1 glass absolute left-0 top-6 hidden max-w-[185px] rounded-2xl border-hub-accent/35 p-3 shadow-xl sm:block">
-              <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-hub-purple">
+            <div className="float-card float-card-1 absolute left-0 top-6 hidden max-w-[185px] sm:flex">
+              <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-hub-crimson">
                 Sorotan Katalog
               </p>
               <p className="mt-1 truncate text-xs font-bold text-hub-text">{sideGame.title}</p>
@@ -148,11 +148,11 @@ export default function HeroSection({ games = [], onOpenGame, onOpenManage }) {
             </div>
           ) : null}
 
-          <div className="float-card float-card-2 glass absolute bottom-4 right-0 hidden max-w-[195px] rounded-2xl border-hub-accent/35 p-3 shadow-xl sm:block">
+          <div className="float-card float-card-2 absolute bottom-4 right-0 hidden max-w-[195px] sm:flex">
             <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-hub-soft">
               Arsitektur Fullstack
             </p>
-            <p className="mt-1 text-xs font-bold text-hub-text">React + NestJS MVC</p>
+            <p className="mt-1 text-xs font-bold text-hub-text">NestJS + Prisma PG</p>
             <p className="mt-0.5 text-[0.7rem] text-hub-muted">REST API CRUD &amp; Validasi DTO</p>
           </div>
         </div>

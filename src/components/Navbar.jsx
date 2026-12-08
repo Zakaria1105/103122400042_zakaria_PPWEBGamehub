@@ -148,7 +148,7 @@ export default function Navbar({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                className="btn btn-outline btn-sm min-h-[40px]"
+                className="btn btn-outline btn-sm min-h-[44px]"
                 onClick={() => {
                   setMenuOpen(false);
                   onOpenManage?.();
@@ -160,7 +160,7 @@ export default function Navbar({
 
               <button
                 type="button"
-                className="btn btn-outline btn-sm nav-favorites min-h-[40px]"
+                className="btn btn-outline btn-sm nav-favorites min-h-[44px]"
                 onClick={() => {
                   setMenuOpen(false);
                   onOpenFavorites();
@@ -176,7 +176,7 @@ export default function Navbar({
 
               <button
                 type="button"
-                className="btn btn-sm min-h-[40px]"
+                className="btn btn-sm min-h-[44px]"
                 onClick={() => {
                   setMenuOpen(false);
                   onOpenLogin();
