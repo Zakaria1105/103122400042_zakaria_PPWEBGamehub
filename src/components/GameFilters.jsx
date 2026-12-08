@@ -32,7 +32,7 @@ export default function GameFilters({
   }, [allGames]);
 
   return (
-    <div className="rounded-2xl border border-hub-line bg-hub-card/75 p-4 backdrop-blur-md sm:p-5">
+    <div className="filter-bar p-4 sm:p-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
         <div className="flex-1">
           <label
@@ -68,7 +68,7 @@ export default function GameFilters({
               onChange={(event) => onSortChange(event.target.value)}
             >
               {SORT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value} className="bg-[#181226] text-[#f5f3ff]">
+                <option key={option.value} value={option.value} className="bg-[#0f0b10] text-[#faf5f7]">
                   {option.label}
                 </option>
               ))}
@@ -135,7 +135,7 @@ export default function GameFilters({
         {hasActiveFilter || sort !== 'popularity' ? (
           <button
             type="button"
-            className="text-xs font-bold text-hub-purple transition hover:text-hub-text"
+            className="text-xs font-bold text-hub-crimson transition hover:text-hub-text"
             onClick={onReset}
           >
             Reset filter

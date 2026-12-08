@@ -39,7 +39,7 @@ export default function GameCard({
           <p className="overlay-info">
             {game.developer} · {game.platform}
           </p>
-          <button type="button" className="btn btn-sm min-h-[40px]" onClick={() => onOpen(game.id)}>
+          <button type="button" className="btn btn-sm min-h-[44px]" onClick={() => onOpen(game.id)}>
             LIHAT DETAIL
           </button>
         </div>

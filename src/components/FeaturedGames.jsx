@@ -52,8 +52,18 @@ export default function FeaturedGames({ games = [], onOpenGame }) {
   if (!game) return null;
 
   return (
-    <section className="pb-16 pt-8 sm:pb-20" id="featured" aria-labelledby="featured-title" data-reveal>
-      <div className="hub-container">
+    <section
+      className="relative overflow-x-clip pb-16 pt-8 sm:pb-20"
+      id="featured"
+      aria-labelledby="featured-title"
+      data-reveal
+    >
+      <div
+        className="ambient-orb right-[-6%] top-[12%] h-[320px] w-[320px]"
+        style={{ background: 'rgba(225, 29, 72, 0.18)' }}
+        aria-hidden="true"
+      />
+      <div className="hub-container relative z-[1]">
         <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Pilihan Editor</p>
@@ -83,7 +93,7 @@ export default function FeaturedGames({ games = [], onOpenGame }) {
         </header>
 
         <div
-          className="relative overflow-hidden rounded-3xl border border-hub-line bg-hub-card shadow-[0_24px_60px_rgba(3,1,8,0.7)]"
+          className="liquid-glass relative overflow-hidden rounded-3xl transition duration-300 hover:border-hub-accent/55"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}
@@ -106,11 +116,11 @@ export default function FeaturedGames({ games = [], onOpenGame }) {
                 className="h-full w-full object-cover transition duration-700"
               />
               <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#09070f]/45 via-transparent to-[#181226]/95 hidden lg:block"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070609]/45 via-transparent to-[#0f0b10]/95 hidden lg:block"
                 aria-hidden="true"
               />
               <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#181226] via-transparent to-transparent lg:hidden"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f0b10] via-transparent to-transparent lg:hidden"
                 aria-hidden="true"
               />
             </div>
@@ -126,7 +136,7 @@ export default function FeaturedGames({ games = [], onOpenGame }) {
                 <h3 className="mt-4 font-heading text-2xl text-hub-text sm:text-3xl">
                   {game.title}
                 </h3>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-hub-purple">
+                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-hub-crimson">
                   {game.developer} · {game.releaseDate}
                 </p>
                 <p className="mt-4 text-sm leading-relaxed text-hub-muted">
@@ -159,8 +169,8 @@ export default function FeaturedGames({ games = [], onOpenGame }) {
                         onClick={() => goTo(idx)}
                         className={`h-2.5 rounded-full transition-all ${
                           idx === safeIndex
-                            ? 'w-8 bg-hub-accent shadow-[0_0_12px_rgba(124,58,237,0.85)]'
-                            : 'w-2.5 bg-hub-line hover:bg-hub-purple/60'
+                            ? 'w-8 bg-hub-accent shadow-[0_0_12px_rgba(225,29,72,0.85)]'
+                            : 'w-2.5 bg-white/20 hover:bg-hub-crimson/65'
                         }`}
                       />
                     ))}

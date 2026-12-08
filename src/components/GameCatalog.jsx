@@ -32,12 +32,22 @@ export default function GameCatalog({
 
   return (
     <section
-      className="scroll-mt-24 border-y border-hub-line bg-hub-surface/85 py-16 sm:py-20"
+      className="relative overflow-x-clip scroll-mt-24 border-y border-hub-line bg-hub-surface/60 py-16 sm:py-20"
       id="popular"
       aria-labelledby="popular-title"
       data-reveal
     >
-      <div className="hub-container">
+      <div
+        className="ambient-orb left-[-8%] top-[8%] h-[360px] w-[360px]"
+        style={{ background: 'rgba(225, 29, 72, 0.16)' }}
+        aria-hidden="true"
+      />
+      <div
+        className="ambient-orb bottom-[6%] right-[-6%] h-[340px] w-[340px]"
+        style={{ background: 'rgba(190, 18, 60, 0.14)' }}
+        aria-hidden="true"
+      />
+      <div className="hub-container relative z-[1]">
         <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Katalog Fullstack · NestJS REST API</p>
@@ -66,7 +76,7 @@ export default function GameCatalog({
 
             <button
               type="button"
-              className="btn btn-sm min-h-[42px]"
+              className="btn btn-sm min-h-[44px]"
               onClick={onOpenCreate}
             >
               <PlusIcon size={15} />
@@ -95,7 +105,7 @@ export default function GameCatalog({
             </div>
             <button
               type="button"
-              className="btn btn-outline btn-sm min-h-[40px]"
+              className="btn btn-outline btn-sm min-h-[44px]"
               onClick={onReload}
             >
               <RefreshIcon size={14} />
@@ -126,7 +136,7 @@ export default function GameCatalog({
               {Array.from({ length: 8 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="animate-pulse overflow-hidden rounded-2xl border border-hub-line bg-hub-card p-3"
+                  className="liquid-glass animate-pulse overflow-hidden rounded-2xl p-3"
                 >
                   <div className="aspect-[2/3] w-full rounded-xl bg-hub-elevated" />
                   <div className="mt-4 h-4 w-3/4 rounded bg-hub-elevated" />
@@ -151,7 +161,7 @@ export default function GameCatalog({
               ))}
             </div>
           ) : (
-            <div className="rounded-3xl border border-hub-line bg-hub-card/70 px-6 py-14 text-center">
+            <div className="liquid-glass rounded-3xl px-6 py-14 text-center">
               <span className="mx-auto inline-grid h-14 w-14 place-items-center rounded-2xl border border-hub-accent/40 bg-hub-accent/15 text-hub-soft">
                 {favoritesOnly ? <HeartIcon size={24} /> : <GamepadIcon size={24} />}
               </span>
