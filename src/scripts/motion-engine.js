@@ -1,9 +1,9 @@
 /**
  * GAMEHUB — motion-engine.js
  *
- * Adaptasi prinsip motion dari Huggo Tape Template untuk dunia gaming Dark Purple:
+ * Adaptasi prinsip motion dari Huggo Tape Template untuk dunia gaming Obsidian Crimson:
  *  1. Scroll-triggered section & card reveals (IntersectionObserver, bukan opacity:0 permanen).
- *  2. Velocity-reactive kinetic marquee pada Purple Energy Ribbon (mempercepat saat scroll).
+ *  2. Velocity-reactive kinetic marquee pada Crimson Energy Ribbon (mempercepat saat scroll).
  *  3. Cleanup menyeluruh agar aman dengan React 19 StrictMode dan HMR.
  *  4. Menghormati prefers-reduced-motion secara penuh.
  */

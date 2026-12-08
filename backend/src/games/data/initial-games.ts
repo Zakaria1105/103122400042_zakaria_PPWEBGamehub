@@ -1,8 +1,8 @@
 import { Game } from '../entities/game.entity';
 
 /**
- * Data awal 16 game PC dari proyek GAMEHUB untuk penyimpanan sementara
- * berbasis array di dalam memori (tanpa database, sesuai Tugas Bab 9).
+ * Data awal 16 game PC dari proyek GAMEHUB yang digunakan sebagai
+ * sumber seeding PostgreSQL melalui `backend/prisma/seed.ts` (Tugas Bab 10).
  */
 export const INITIAL_GAMES: Game[] = [
   {

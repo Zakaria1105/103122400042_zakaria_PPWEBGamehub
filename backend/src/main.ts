@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
@@ -24,9 +25,11 @@ async function bootstrap() {
     }),
   );
 
+  app.enableShutdownHooks();
+
   const port = Number(process.env.PORT) || 3001;
   await app.listen(port);
-  console.log(`GAMEHUB NestJS backend berjalan di http://localhost:${port}`);
+  console.log(`GAMEHUB NestJS + Prisma backend berjalan di http://localhost:${port}`);
 }
 
 bootstrap();

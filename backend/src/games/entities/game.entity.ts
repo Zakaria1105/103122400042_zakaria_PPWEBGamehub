@@ -72,3 +72,12 @@ export class Game {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface GameStats {
+  totalGames: number;
+  featuredCount: number;
+  newReleasesCount: number;
+  averageRating: number;
+  totalSizeGB: number;
+  byGenre: Record<string, number>;
+}

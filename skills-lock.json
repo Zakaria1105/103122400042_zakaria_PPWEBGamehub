@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "nestjs-expert": {
+      "commit": "286110ba21ec88c52ba7f59a69d5bbe4c0d18cc5",
+      "computedHash": "188142a56d8b71349f428771fef74323f4ebd0e61c35d24c801ea3013f7b4d52",
+      "skillPath": "skills/nestjs-expert/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "prisma-patterns": {
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "computedHash": "5d38f9a532d78723cf5372aa8aa6b0a02ca22866b6982f4b7029e7c0306d7a82",
+      "skillPath": "skills/prisma-patterns/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "prisma-postgres-setup": {
+      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
+      "computedHash": "a07fea3e878bef91aface53f774ea551420a98c4479194502bc5f6e61efa40c2",
+      "skillPath": "prisma-postgres-setup/SKILL.md",
+      "source": "prisma/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
