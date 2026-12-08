@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Game {
+  id               String   @id
+  title            String   @unique
+  tagline          String
+  genres           String[]
+  genreLabel       String
+  cover            String
+  banner           String
+  capsule          String
+  screenshots      Json
+  description      String
+  shortDescription String
+  features         String[]
+  developer        String
+  publisher        String
+  releaseDate      String
+  releaseISO       String
+  releaseYear      Int
+  platform         String   @default("Windows PC")
+  rating           Float
+  ratingSource     String
+  popularity       Int      @default(82)
+  sizeGB           Float
+  sizeLabel        String
+  tag              String?
+  isNew            Boolean  @default(false)
+  isFeatured       Boolean  @default(false)
+  accent           String   @default("#7C3AED")
+  requirements     Json
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([popularity(sort: Desc), title(sort: Asc)])
+  @@index([isFeatured])
+  @@index([isNew])
+}
