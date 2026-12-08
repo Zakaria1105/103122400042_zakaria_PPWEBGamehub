@@ -3,49 +3,53 @@
 @import "./responsive.css";
 
 @theme {
-  --color-hub-bg: #09070f;
-  --color-hub-surface: #100c19;
-  --color-hub-card: #181226;
-  --color-hub-elevated: #211833;
-  --color-hub-accent: #7c3aed;
-  --color-hub-purple: #a78bfa;
-  --color-hub-soft: #c4b5fd;
-  --color-hub-cyan: #a78bfa;
-  --color-hub-text: #f5f3ff;
-  --color-hub-muted: #a1a1aa;
-  --color-hub-line: #302443;
+  --color-hub-bg: #070609;
+  --color-hub-surface: #0f0b10;
+  --color-hub-card: rgba(20, 14, 18, 0.58);
+  --color-hub-elevated: rgba(32, 20, 26, 0.72);
+  --color-hub-accent: #e11d48;
+  --color-hub-crimson: #fb7185;
+  --color-hub-soft: #fda4af;
+  --color-hub-text: #faf5f7;
+  --color-hub-muted: #b4a7ae;
+  --color-hub-line: rgba(255, 255, 255, 0.11);
   --color-hub-success: #22c55e;
-  --color-hub-error: #ef4444;
+  --color-hub-error: #f87171;
   --font-heading: "Russo One", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-sans: "Chakra Petch", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --radius-hub: 18px;
-  --shadow-hub: 0 22px 54px rgba(3, 1, 8, 0.65);
+  --shadow-hub: 0 20px 50px rgba(0, 0, 0, 0.65);
 }
 
 :root {
-  /* === Core Palette (Dark + Purple Immersive Gaming) === */
-  --bg-primary: #09070f;
-  --bg-secondary: #100c19;
-  --card-bg: #181226;
-  --surface-elevated: #211833;
-  --accent: #7c3aed;
-  --accent-secondary: #a78bfa;
-  --accent-soft: #c4b5fd;
-  --text-primary: #f5f3ff;
-  --text-secondary: #a1a1aa;
-  --border: #302443;
-  --border-strong: rgba(167, 139, 250, 0.34);
+  /* === Core Palette (Obsidian Black + Crimson Red Liquid Glass) === */
+  --bg-primary: #070609;
+  --bg-secondary: #0f0b10;
+  --card-bg: rgba(20, 14, 18, 0.58);
+  --surface-elevated: rgba(32, 20, 26, 0.72);
+  --accent: #e11d48;
+  --accent-secondary: #fb7185;
+  --accent-soft: #fda4af;
+  --text-primary: #faf5f7;
+  --text-secondary: #b4a7ae;
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(244, 63, 94, 0.42);
   --success: #22c55e;
-  --error: #ef4444;
+  --error: #f87171;
 
-  /* === Semantic Gradients, Glass & Selective Purple Glow === */
-  --gradient: linear-gradient(135deg, #7c3aed 0%, #9333ea 52%, #a78bfa 100%);
-  --gradient-subtle: linear-gradient(145deg, rgba(124, 58, 237, 0.16), rgba(24, 18, 38, 0.92));
-  --glass: rgba(16, 12, 25, 0.78);
-  --shadow: 0 22px 54px rgba(3, 1, 8, 0.68);
-  --shadow-card: 0 14px 36px rgba(4, 2, 10, 0.56);
-  --glow-purple: 0 0 28px rgba(124, 58, 237, 0.42);
-  --glow-soft: 0 0 22px rgba(167, 139, 250, 0.28);
+  /* === Semantic Gradients, Liquid Glass & Selective Crimson Glow === */
+  --gradient: linear-gradient(135deg, #be123c 0%, #e11d48 52%, #fb7185 100%);
+  --gradient-subtle: linear-gradient(145deg, rgba(225, 29, 72, 0.16), rgba(20, 12, 16, 0.62));
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(20, 12, 16, 0.56));
+  --glass-bg-dense: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(16, 10, 14, 0.82));
+  --glass-blur: blur(22px) saturate(160%);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 20px 50px rgba(0, 0, 0, 0.65);
+  --glass-shadow-hover: inset 0 1px 0 rgba(255, 205, 214, 0.26), 0 22px 54px rgba(0, 0, 0, 0.72), 0 0 32px rgba(225, 29, 72, 0.24);
+  --glass: rgba(20, 14, 18, 0.58);
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.65);
+  --glow-accent: 0 0 28px rgba(225, 29, 72, 0.42);
+  --glow-soft: 0 0 22px rgba(251, 113, 133, 0.28);
 
   /* === Spacing, Radius & Motion Tokens === */
   --space-xs: 4px;
@@ -91,20 +95,22 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Subtle dark-purple cyber grid + radial top ambient lighting */
+  /* Subtle obsidian cyber micro-grid + top radial crimson ambient light */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: -2;
     pointer-events: none;
     background-image:
-      radial-gradient(ellipse at 50% -10%, rgba(124, 58, 237, 0.18), transparent 55%),
-      linear-gradient(rgba(167, 139, 250, 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(167, 139, 250, 0.045) 1px, transparent 1px);
-    background-size: 100% 100%, 56px 56px, 56px 56px;
-    -webkit-mask-image: radial-gradient(ellipse at 50% 16%, #000 0%, transparent 78%);
-    mask-image: radial-gradient(ellipse at 50% 16%, #000 0%, transparent 78%);
+      radial-gradient(ellipse 68% 42% at 50% -8%, rgba(225, 29, 72, 0.2), transparent 62%),
+      radial-gradient(circle at 12% 38%, rgba(190, 18, 60, 0.12), transparent 40%),
+      radial-gradient(circle at 88% 74%, rgba(225, 29, 72, 0.11), transparent 44%),
+      linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 24%, #000 0%, rgba(0, 0, 0, 0.7) 58%, transparent 94%);
+    mask-image: radial-gradient(ellipse at 50% 24%, #000 0%, rgba(0, 0, 0, 0.7) 58%, transparent 94%);
   }
 
   h1,
@@ -159,7 +165,7 @@
   }
 
   ::selection {
-    background: rgba(124, 58, 237, 0.5);
+    background: rgba(225, 29, 72, 0.48);
     color: #ffffff;
   }
 
@@ -172,10 +178,10 @@
   }
   ::-webkit-scrollbar-thumb {
     border-radius: 999px;
-    background: #302443;
+    background: rgba(255, 255, 255, 0.16);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #5b21b6;
+    background: rgba(225, 29, 72, 0.68);
   }
 }
 
@@ -197,12 +203,12 @@
 
 @keyframes float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+  50% { transform: translateY(-10px); }
 }
 
 @keyframes hero-float {
-  0%, 100% { transform: rotate(-2.5deg) translateY(0); }
-  50% { transform: rotate(-0.8deg) translateY(-12px); }
+  0%, 100% { transform: rotate(-2.2deg) translateY(0); }
+  50% { transform: rotate(-0.8deg) translateY(-10px); }
 }
 
 @keyframes drift {
@@ -211,8 +217,8 @@
 }
 
 @keyframes badge-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--b, 167, 139, 250), 0); }
-  50% { box-shadow: 0 0 14px 0 rgba(var(--b, 167, 139, 250), 0.45); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--b, 251, 113, 133), 0); }
+  50% { box-shadow: 0 0 14px 0 rgba(var(--b, 251, 113, 133), 0.45); }
 }
 
 @keyframes heart-pop {
