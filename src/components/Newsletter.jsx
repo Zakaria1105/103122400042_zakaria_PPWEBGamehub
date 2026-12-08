@@ -35,9 +35,13 @@ export default function Newsletter({ notify }) {
   return (
     <section className="pb-20" id="newsletter" aria-labelledby="newsletter-title" data-reveal>
       <div className="hub-container">
-        <div className="newsletter-box relative overflow-hidden rounded-3xl border border-hub-accent/40 bg-[linear-gradient(140deg,#1c1430,#100c19)] px-6 py-9 sm:px-10">
+        <div className="newsletter-box liquid-glass relative overflow-hidden rounded-3xl border border-hub-accent/35 px-6 py-9 sm:px-10">
           <div
             className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-hub-accent/25 blur-3xl"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-hub-crimson/15 blur-3xl"
             aria-hidden="true"
           />
           <div className="relative grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">

@@ -28,12 +28,17 @@ const ASSETS = [
 export default function DownloadCenter({ games = [] }) {
   return (
     <section
-      className="scroll-mt-24 border-y border-hub-line bg-hub-surface/85 py-16 sm:py-20"
+      className="relative overflow-x-clip scroll-mt-24 border-y border-hub-line bg-hub-surface/60 py-16 sm:py-20"
       id="download"
       aria-labelledby="download-title"
       data-reveal
     >
-      <div className="hub-container">
+      <div
+        className="ambient-orb left-[25%] top-[-10%] h-[320px] w-[320px]"
+        style={{ background: 'rgba(225, 29, 72, 0.14)' }}
+        aria-hidden="true"
+      />
+      <div className="hub-container relative z-[1]">
         <div className="download-card">
           <p className="eyebrow justify-center flex">Pusat aset gambar lokal</p>
           <h2 className="section-title section-title-center" id="download-title">
@@ -66,7 +71,7 @@ export default function DownloadCenter({ games = [] }) {
                   </div>
                   <strong className="flex items-center justify-between gap-2 text-hub-text">
                     <span className="truncate">{matched ? asset.label : asset.label}</span>
-                    <DownloadIcon size={16} className="shrink-0 text-hub-purple" />
+                    <DownloadIcon size={16} className="shrink-0 text-hub-crimson" />
                   </strong>
                   <span>{asset.note}</span>
                 </a>

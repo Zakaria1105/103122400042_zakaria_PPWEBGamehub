@@ -19,14 +19,19 @@ const FEATURES = [
   {
     Icon: ShieldIcon,
     title: 'AKSESIBEL & RESPONSIF',
-    text: 'Dirancang dengan standar UI/UX Pro Max: kontras Dark Purple nyaman, navigasi keyboard, dan dukungan reduced-motion.',
+    text: 'Dirancang dengan standar UI/UX Pro Max: kontras Obsidian Crimson nyaman, navigasi keyboard, dan dukungan reduced-motion.',
   },
 ];
 
 export default function AboutSection() {
   return (
-    <section className="py-16 sm:py-20" id="about" aria-labelledby="about-title" data-reveal>
-      <div className="hub-container">
+    <section className="relative overflow-x-clip py-16 sm:py-20" id="about" aria-labelledby="about-title" data-reveal>
+      <div
+        className="ambient-orb left-[-5%] top-[20%] h-[280px] w-[280px]"
+        style={{ background: 'rgba(225, 29, 72, 0.14)' }}
+        aria-hidden="true"
+      />
+      <div className="hub-container relative z-[1]">
         <header className="mb-9 text-center">
           <p className="eyebrow">Tentang GAMEHUB</p>
           <h2 className="section-title section-title-center" id="about-title">
@@ -38,7 +43,7 @@ export default function AboutSection() {
           {FEATURES.map(({ Icon, title, text }) => (
             <article
               key={title}
-              className="group rounded-2xl border border-hub-line bg-hub-card/75 p-5 transition duration-300 hover:-translate-y-1 hover:border-hub-accent/60 hover:bg-hub-elevated/80 hover:shadow-[0_14px_34px_rgba(124,58,237,0.18)]"
+              className="liquid-glass group rounded-2xl p-5 transition duration-300 hover:border-hub-accent/55 hover:shadow-[inset_0_1px_0_rgba(255,205,214,0.24),0_20px_50px_rgba(0,0,0,0.72),0_0_28px_rgba(225,29,72,0.2)]"
             >
               <span
                 className="inline-grid h-12 w-12 place-items-center rounded-xl border border-hub-accent/40 bg-hub-accent/15 text-hub-soft transition group-hover:bg-hub-accent group-hover:text-white"

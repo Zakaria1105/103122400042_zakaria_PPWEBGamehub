@@ -16,7 +16,7 @@ const HELP_LINKS = [
 
 export default function Footer({ onSelectGenre }) {
   return (
-    <footer className="border-t border-hub-line bg-[#06040b]">
+    <footer className="border-t border-hub-line bg-[#050407]">
       <div className="hub-container grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.45fr_1fr_1fr_1fr]">
         <div>
           <a className="logo inline-flex items-center gap-2.5" href="#home" aria-label="GAMEHUB beranda">
@@ -28,12 +28,12 @@ export default function Footer({ onSelectGenre }) {
             </span>
           </a>
           <p className="mt-4 max-w-xs text-xs leading-relaxed text-hub-muted">
-            Katalog game PC fullstack dengan React, Tailwind CSS, dan backend NestJS MVC REST API
-            bertema Dark Purple Immersive Gaming.
+            Katalog game PC fullstack dengan React, Tailwind CSS, dan backend NestJS + Prisma ORM
+            (PostgreSQL) bertema Obsidian Black &amp; Crimson Liquid Glass.
           </p>
           <p className="editorial-note mt-3 block max-w-[290px]">
-            Proyek tugas PPWEB Bab 9. Data backend disimpan dalam array memori sementara; fitur
-            login &amp; newsletter bersifat demo lokal.
+            Proyek tugas PPWEB Bab 10. Data backend tersimpan permanen di PostgreSQL melalui Prisma
+            ORM; fitur login &amp; newsletter bersifat demo lokal.
           </p>
         </div>
 
@@ -83,7 +83,7 @@ export default function Footer({ onSelectGenre }) {
 
       <div className="border-t border-hub-line py-5">
         <div className="hub-container flex flex-wrap items-center justify-between gap-2 text-xs text-hub-muted">
-          <p>© {new Date().getFullYear()} GAMEHUB · Fullstack React + NestJS MVC.</p>
+          <p>© {new Date().getFullYear()} GAMEHUB · Fullstack React + NestJS + Prisma PostgreSQL.</p>
           <p>Artwork game lokal · Hak cipta milik masing-masing publisher.</p>
         </div>
       </div>
