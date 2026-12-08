@@ -22,6 +22,11 @@ export class GamesController {
     return this.gamesService.findAll();
   }
 
+  @Get('stats')
+  getStats() {
+    return this.gamesService.getStats();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.gamesService.findOne(id);
