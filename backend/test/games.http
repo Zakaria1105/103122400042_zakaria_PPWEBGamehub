@@ -1,17 +1,24 @@
-### GAMEHUB NestJS REST API — Pengujian REST Client (VS Code)
-### Pastikan server berjalan: cd backend && npm run start:dev
+### GAMEHUB NestJS + Prisma + PostgreSQL REST API — Pengujian REST Client (VS Code)
+### Pastikan database PostgreSQL aktif, migrasi & seed selesai, lalu jalankan:
+### cd backend && npm run start:dev
 
 @baseUrl = http://localhost:3001
 
-### 1. GET seluruh game (Harapan: 200 OK, array 16 game awal)
+### 1. GET seluruh game dari PostgreSQL (Harapan: 200 OK, array 16 game hasil seed)
 GET {{baseUrl}}/games
 Accept: application/json
 
-### 2. GET detail satu game berdasarkan ID (Harapan: 200 OK)
+### 2. GET statistik katalog game — Query lanjutan count, aggregate, where (Harapan: 200 OK)
+GET {{baseUrl}}/games/stats
+Accept: application/json
+
+### 3. GET detail satu game berdasarkan ID (Harapan: 200 OK)
 GET {{baseUrl}}/games/elden-ring
 Accept: application/json
 
-### 3. POST menambahkan game baru (Harapan: 201 Created)
+### 4. POST menambahkan game baru ke PostgreSQL (Harapan: 201 Created)
+### Tip Persistensi: Setelah menjalankan request ini, RESTART server NestJS,
+### lalu jalankan ulang request #1 atau GET /games/hollow-knight-silksong untuk membuktikan data tetap ada!
 POST {{baseUrl}}/games
 Content-Type: application/json
 
@@ -32,7 +39,11 @@ Content-Type: application/json
   "isFeatured": true
 }
 
-### 4. PATCH memperbarui data game (Harapan: 200 OK)
+### 5. GET verifikasi persistensi setelah server di-restart (Harapan: 200 OK)
+GET {{baseUrl}}/games/hollow-knight-silksong
+Accept: application/json
+
+### 6. PATCH memperbarui data game di PostgreSQL (Harapan: 200 OK)
 PATCH {{baseUrl}}/games/hollow-knight-silksong
 Content-Type: application/json
 
@@ -42,15 +53,15 @@ Content-Type: application/json
   "tag": "TRENDING"
 }
 
-### 5. DELETE menghapus game (Harapan: 200 OK)
+### 7. DELETE menghapus game dari PostgreSQL (Harapan: 200 OK)
 DELETE {{baseUrl}}/games/hollow-knight-silksong
 Accept: application/json
 
-### 6. GET ID yang tidak ditemukan — Uji NotFoundException (Harapan: 404 Not Found)
+### 8. GET ID yang tidak ditemukan — Uji NotFoundException / P2025 (Harapan: 404 Not Found)
 GET {{baseUrl}}/games/id-tidak-ada-123
 Accept: application/json
 
-### 7. POST dengan data tidak valid — Uji ValidationPipe DTO (Harapan: 400 Bad Request)
+### 9. POST dengan data tidak valid — Uji ValidationPipe DTO (Harapan: 400 Bad Request)
 POST {{baseUrl}}/games
 Content-Type: application/json
 
@@ -65,7 +76,7 @@ Content-Type: application/json
   "extraUnknownField": "tidak diizinkan"
 }
 
-### 8. POST data duplikat — Uji ConflictException (Harapan: 409 Conflict)
+### 10. POST data duplikat — Uji ConflictException / P2002 (Harapan: 409 Conflict)
 POST {{baseUrl}}/games
 Content-Type: application/json
 
