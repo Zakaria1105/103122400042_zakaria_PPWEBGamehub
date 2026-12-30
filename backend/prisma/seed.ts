@@ -1,8 +1,10 @@
 import 'dotenv/config';
+import * as bcrypt from 'bcrypt';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { INITIAL_GAMES } from '../src/games/data/initial-games';
 
 const prisma = new PrismaClient();
+const BCRYPT_SALT_ROUNDS = 10;
 
 async function main() {
   console.log(`Memulai seeding ${INITIAL_GAMES.length} game awal GAMEHUB ke PostgreSQL...`);
@@ -50,8 +52,26 @@ async function main() {
     });
   }
 
-  const total = await prisma.game.count();
-  console.log(`Seeding selesai. Total game di tabel "Game": ${total}`);
+  const demoPasswordHash = await bcrypt.hash('Gamehub123!', BCRYPT_SALT_ROUNDS);
+  await prisma.user.upsert({
+    where: { email: 'admin@gamehub.local' },
+    update: {
+      name: 'Admin GAMEHUB',
+      role: 'ADMIN',
+    },
+    create: {
+      name: 'Admin GAMEHUB',
+      email: 'admin@gamehub.local',
+      password: demoPasswordHash,
+      role: 'ADMIN',
+    },
+  });
+
+  const totalGames = await prisma.game.count();
+  const totalUsers = await prisma.user.count();
+  console.log(
+    `Seeding selesai. Total game di tabel "Game": ${totalGames}, total user di tabel "users": ${totalUsers}`,
+  );
 }
 
 main()

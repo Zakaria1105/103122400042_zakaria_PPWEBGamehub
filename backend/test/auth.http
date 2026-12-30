@@ -1,0 +1,129 @@
+### GAMEHUB — Pengujian Tugas Pekan 11: JWT Auth + Keamanan Dasar (REST Client VS Code)
+### Prasyarat:
+### 1) PostgreSQL lokal aktif & migrasi sudah dijalankan: cd backend && npx prisma migrate status
+### 2) Seed awal (16 game + akun admin@gamehub.local):    cd backend && npx prisma db seed
+### 3) Jalankan server backend:                           cd backend && npm run start:dev
+
+@baseUrl = http://localhost:3001
+
+### ============================================================================
+### 1) POST /auth/register — Registrasi akun baru (bcrypt hash, tolak duplikat 409)
+### Harapan: 201 Created, mengembalikan accessToken & objek user TANPA field password.
+### (Jika dijalankan ulang dengan email yang sama -> 409 Conflict)
+### ============================================================================
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Zakaria Mahasiswa",
+  "email": "zakaria.week11@gamehub.local",
+  "password": "PasswordKuat123!"
+}
+
+### ============================================================================
+### 2) POST /auth/login — Login & penerbitan JWT accessToken
+### Harapan: 200 OK, response memuat key "accessToken" + data user tanpa password,
+###          serta security headers Helmet (CSP, X-Content-Type-Options, X-Frame-Options, tanpa X-Powered-By).
+### ============================================================================
+# @name loginRequest
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gamehub.local",
+  "password": "Gamehub123!"
+}
+
+### Token otomatis diambil dari response loginRequest di atas
+@accessToken = {{loginRequest.response.body.accessToken}}
+
+### ============================================================================
+### 3) GET /auth/me tanpa token — Uji JwtAuthGuard
+### Harapan: 401 Unauthorized
+### ============================================================================
+GET {{baseUrl}}/auth/me
+Accept: application/json
+
+### 3b) GET /auth/me dengan token tidak valid — Uji JwtAuthGuard
+### Harapan: 401 Unauthorized
+GET {{baseUrl}}/auth/me
+Authorization: Bearer token.palsu.tidakvalid
+Accept: application/json
+
+### ============================================================================
+### 4) POST /games tanpa token — Uji proteksi endpoint privat CRUD
+### Harapan: 401 Unauthorized
+### ============================================================================
+POST {{baseUrl}}/games
+Content-Type: application/json
+
+{
+  "title": "Game Tanpa Token JWT",
+  "description": "Permintaan ini harus ditolak dengan status 401 Unauthorized oleh JwtAuthGuard.",
+  "genres": ["Action"],
+  "developer": "Security Test Studio",
+  "releaseISO": "2025-01-01",
+  "rating": 4.5,
+  "sizeGB": 20
+}
+
+### ============================================================================
+### 5a) GET /auth/me dengan Authorization: Bearer <token>
+### Harapan: 200 OK, mengembalikan profil user dari JWT tanpa field password
+### ============================================================================
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### ============================================================================
+### 5b) POST /games dengan Authorization: Bearer <token>
+### Harapan: 201 Created, game tersimpan di PostgreSQL
+### ============================================================================
+POST {{baseUrl}}/games
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Hollow Knight: Silksong",
+  "tagline": "Petualangan metroidvania cepat bersama Hornet.",
+  "description": "Sekuel penuh aksi dari Hollow Knight dengan pergerakan akrobatik dan pertarungan boss yang menantang.",
+  "genres": ["Action", "Adventure"],
+  "developer": "Team Cherry",
+  "publisher": "Team Cherry",
+  "releaseISO": "2025-09-04",
+  "platform": "Windows PC",
+  "rating": 4.9,
+  "sizeGB": 12,
+  "popularity": 94,
+  "tag": "BARU",
+  "isNew": true,
+  "isFeatured": true
+}
+
+### 5c) (Opsional) Cleanup — PATCH & DELETE game uji dengan Authorization: Bearer <token>
+PATCH {{baseUrl}}/games/hollow-knight-silksong
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "rating": 5.0,
+  "tag": "TRENDING"
+}
+
+###
+DELETE {{baseUrl}}/games/hollow-knight-silksong
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### ============================================================================
+### 6) Uji Rate Limiting POST /auth/login berulang (batas 5 req / 60 detik per IP)
+### Kirim request di bawah beberapa kali berturut-turut (percobaan ke-6 dalam 1 menit):
+### Harapan: 429 Too Many Requests
+### ============================================================================
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gamehub.local",
+  "password": "PasswordSalahUntukUjiRateLimit!"
+}

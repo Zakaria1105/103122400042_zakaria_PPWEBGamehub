@@ -36,12 +36,12 @@ export const GENRES = [
 ];
 
 export const SORT_OPTIONS = [
-  { value: 'popularity', label: 'Terpopuler' },
-  { value: 'rating', label: 'Rating tertinggi' },
-  { value: 'newest', label: 'Rilis terbaru' },
-  { value: 'oldest', label: 'Rilis terlama' },
-  { value: 'size-asc', label: 'Ukuran terkecil' },
-  { value: 'size-desc', label: 'Ukuran terbesar' },
+  { value: 'popularity', label: 'Populer' },
+  { value: 'rating', label: 'Rating Tertinggi' },
+  { value: 'newest', label: 'Terbaru' },
+  { value: 'title-asc', label: 'A–Z' },
+  { value: 'size-asc', label: 'Ukuran Terkecil' },
+  { value: 'size-desc', label: 'Ukuran Terbesar' },
 ];
 
 export const GAMES = [

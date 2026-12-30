@@ -1,25 +1,37 @@
-### GAMEHUB NestJS + Prisma + PostgreSQL REST API — Pengujian REST Client (VS Code)
+### GAMEHUB NestJS + Prisma + PostgreSQL + JWT Auth REST API — Pengujian REST Client (VS Code)
 ### Pastikan database PostgreSQL aktif, migrasi & seed selesai, lalu jalankan:
 ### cd backend && npm run start:dev
 
 @baseUrl = http://localhost:3001
 
-### 1. GET seluruh game dari PostgreSQL (Harapan: 200 OK, array 16 game hasil seed)
+### 0. LOGIN terlebih dahulu untuk mendapatkan JWT accessToken (Akun seed: admin@gamehub.local)
+# @name authLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gamehub.local",
+  "password": "Gamehub123!"
+}
+
+###
+@accessToken = {{authLogin.response.body.accessToken}}
+
+### 1. GET seluruh game dari PostgreSQL — Publik (Harapan: 200 OK, array 16 game hasil seed)
 GET {{baseUrl}}/games
 Accept: application/json
 
-### 2. GET statistik katalog game — Query lanjutan count, aggregate, where (Harapan: 200 OK)
+### 2. GET statistik katalog game — Publik (Harapan: 200 OK)
 GET {{baseUrl}}/games/stats
 Accept: application/json
 
-### 3. GET detail satu game berdasarkan ID (Harapan: 200 OK)
+### 3. GET detail satu game berdasarkan ID — Publik (Harapan: 200 OK)
 GET {{baseUrl}}/games/elden-ring
 Accept: application/json
 
-### 4. POST menambahkan game baru ke PostgreSQL (Harapan: 201 Created)
-### Tip Persistensi: Setelah menjalankan request ini, RESTART server NestJS,
-### lalu jalankan ulang request #1 atau GET /games/hollow-knight-silksong untuk membuktikan data tetap ada!
+### 4. POST menambahkan game baru ke PostgreSQL — Privat JWT (Harapan: 201 Created)
 POST {{baseUrl}}/games
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -43,8 +55,9 @@ Content-Type: application/json
 GET {{baseUrl}}/games/hollow-knight-silksong
 Accept: application/json
 
-### 6. PATCH memperbarui data game di PostgreSQL (Harapan: 200 OK)
+### 6. PATCH memperbarui data game di PostgreSQL — Privat JWT (Harapan: 200 OK)
 PATCH {{baseUrl}}/games/hollow-knight-silksong
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -53,8 +66,9 @@ Content-Type: application/json
   "tag": "TRENDING"
 }
 
-### 7. DELETE menghapus game dari PostgreSQL (Harapan: 200 OK)
+### 7. DELETE menghapus game dari PostgreSQL — Privat JWT (Harapan: 200 OK)
 DELETE {{baseUrl}}/games/hollow-knight-silksong
+Authorization: Bearer {{accessToken}}
 Accept: application/json
 
 ### 8. GET ID yang tidak ditemukan — Uji NotFoundException / P2025 (Harapan: 404 Not Found)
@@ -63,6 +77,7 @@ Accept: application/json
 
 ### 9. POST dengan data tidak valid — Uji ValidationPipe DTO (Harapan: 400 Bad Request)
 POST {{baseUrl}}/games
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -78,6 +93,7 @@ Content-Type: application/json
 
 ### 10. POST data duplikat — Uji ConflictException / P2002 (Harapan: 409 Conflict)
 POST {{baseUrl}}/games
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {

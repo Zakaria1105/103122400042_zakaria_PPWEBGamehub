@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import GameSearch from './GameSearch';
-import { HeartIcon, PlusIcon, UserIcon } from './Icon';
+import { HeartIcon, LogoutIcon, PlusIcon, UserIcon } from './Icon';
 
 const NAV_LINKS = [
-  { href: '#home', label: 'Beranda', section: 'home' },
-  { href: '#games', label: 'Games', section: null },
-  { href: '#categories', label: 'Kategori', section: 'categories' },
-  { href: '#new-releases', label: 'Rilis Baru', section: 'new-releases' },
-  { href: '#popular', label: 'Populer', section: 'popular' },
-  { href: '#about', label: 'Tentang', section: 'about' },
+  { href: '#home', label: 'Unggulan', section: 'home' },
+  { href: '#highlights', label: 'Sorotan', section: 'highlights' },
+  { href: '#categories', label: 'Genre', section: 'categories' },
+  { href: '#games', label: 'Katalog', section: 'games' },
+  { href: '#gallery', label: 'Galeri', section: 'gallery' },
 ];
 
 export default function Navbar({
@@ -19,6 +18,9 @@ export default function Navbar({
   onOpenFavorites,
   onOpenManage,
   onOpenLogin,
+  onLogout,
+  user = null,
+  isAuthenticated = false,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
@@ -53,12 +55,12 @@ export default function Navbar({
   }, []);
 
   useEffect(() => {
-    const sections = ['home', 'popular', 'categories', 'new-releases', 'about'];
+    const sections = ['home', 'highlights', 'categories', 'games', 'gallery'];
     let frame = null;
 
     const updateActiveSection = () => {
       frame = null;
-      const marker = window.scrollY + window.innerHeight * 0.35;
+      const marker = window.scrollY + window.innerHeight * 0.3;
       let current = 'home';
 
       sections.forEach((id) => {
@@ -89,10 +91,14 @@ export default function Navbar({
   return (
     <header className="site-header">
       <nav
-        className="hub-container flex min-h-16 items-center gap-4 xl:min-h-[74px]"
+        className="hub-container flex min-h-16 items-center gap-3 xl:min-h-[68px]"
         aria-label="Navigasi utama"
       >
-        <a className="logo flex shrink-0 items-center gap-2.5" href="#home" aria-label="GAMEHUB beranda">
+        <a
+          className="logo flex shrink-0 items-center gap-2.5"
+          href="#home"
+          aria-label="GAMEHUB beranda"
+        >
           <span className="logo-mark" aria-hidden="true">
             G
           </span>
@@ -118,7 +124,7 @@ export default function Navbar({
         <div id="primary-navigation" className={`nav-panel${menuOpen ? ' is-open' : ''}`}>
           <ul className="nav-links">
             {NAV_LINKS.map((link) => (
-              <li key={link.label}>
+              <li key={link.href}>
                 <a
                   className="nav-link"
                   href={link.href}
@@ -131,8 +137,8 @@ export default function Navbar({
             ))}
           </ul>
 
-          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
-            <div className="w-full lg:w-[210px] xl:w-[220px] 2xl:w-[260px]">
+          <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center xl:w-auto xl:shrink-0">
+            <div className="w-full sm:flex-1 xl:w-[230px] xl:flex-none 2xl:w-[270px]">
               <GameSearch
                 id="navbar-search"
                 value={query}
@@ -141,14 +147,14 @@ export default function Navbar({
                   setMenuOpen(false);
                   onSearchSubmit?.();
                 }}
-                placeholder="Cari game, genre…"
+                placeholder="Cari game, developer, genre…"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap xl:shrink-0">
               <button
                 type="button"
-                className="btn btn-outline btn-sm min-h-[44px]"
+                className="btn btn-outline btn-sm min-h-[42px]"
                 onClick={() => {
                   setMenuOpen(false);
                   onOpenManage?.();
@@ -160,7 +166,7 @@ export default function Navbar({
 
               <button
                 type="button"
-                className="btn btn-outline btn-sm nav-favorites min-h-[44px]"
+                className="btn btn-outline btn-sm nav-favorites min-h-[42px]"
                 onClick={() => {
                   setMenuOpen(false);
                   onOpenFavorites();
@@ -176,15 +182,44 @@ export default function Navbar({
 
               <button
                 type="button"
-                className="btn btn-sm min-h-[44px]"
+                className={`btn btn-sm min-h-[42px] ${isAuthenticated ? 'btn-outline' : ''}`}
                 onClick={() => {
                   setMenuOpen(false);
                   onOpenLogin();
                 }}
+                aria-label={
+                  isAuthenticated && user
+                    ? `Akun aktif: ${user.name}. Klik untuk profil atau keluar`
+                    : 'Masuk atau daftar akun GAMEHUB'
+                }
               >
+                {isAuthenticated ? (
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full bg-hub-success shadow-[0_0_8px_#4ade80]"
+                    aria-hidden="true"
+                  />
+                ) : null}
                 <UserIcon size={15} />
-                MASUK
+                <span className="max-w-[90px] truncate">
+                  {isAuthenticated && user ? user.name.split(' ')[0] : 'MASUK'}
+                </span>
               </button>
+
+              {isAuthenticated && onLogout ? (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm min-h-[42px] xl:px-2.5"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onLogout();
+                  }}
+                  title="Keluar dari akun"
+                  aria-label="Keluar dari akun"
+                >
+                  <LogoutIcon size={15} />
+                  <span className="xl:sr-only">KELUAR</span>
+                </button>
+              ) : null}
             </div>
           </div>
         </div>

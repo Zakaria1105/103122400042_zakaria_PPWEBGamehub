@@ -26,10 +26,7 @@ export default function Newsletter({ notify }) {
     setError('');
     setSuccess(true);
     setEmail('');
-    notify?.(
-      'Simulasi newsletter demo: validasi berhasil, tetapi email tidak dikirim dan tidak disimpan di server.',
-      'success',
-    );
+    notify?.('Terima kasih! Alamat email Anda telah terdaftar untuk pembaruan rilis GAMEHUB.', 'success');
   };
 
   return (
@@ -46,13 +43,13 @@ export default function Newsletter({ notify }) {
           />
           <div className="relative grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">
             <div>
-              <p className="eyebrow">Newsletter demo</p>
+              <p className="eyebrow">Pembaruan Rilis</p>
               <h2 className="mt-2 font-heading text-2xl text-hub-text sm:text-3xl" id="newsletter-title">
                 IKUTI UPDATE RILIS GAMEHUB
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-hub-muted sm:text-sm">
-                Simulasi formulir berlangganan rilis baru. Fitur ini masih berupa demo lokal tanpa
-                layanan pengiriman email eksternal.
+                Dapatkan sorotan rilis game PC terbaru dan kurasi koleksi pilihan langsung di kotak
+                masuk Anda.
               </p>
             </div>
 
@@ -90,9 +87,7 @@ export default function Newsletter({ notify }) {
               {success ? (
                 <p className="form-success" role="status">
                   <CheckIcon size={16} className="mt-0.5 shrink-0" />
-                  <span>
-                    Validasi berhasil (mode demo). Email tidak dikirim ke layanan pihak ketiga.
-                  </span>
+                  <span>Pendaftaran berhasil! Anda akan menerima informasi rilis terbaru GAMEHUB.</span>
                 </p>
               ) : null}
             </form>

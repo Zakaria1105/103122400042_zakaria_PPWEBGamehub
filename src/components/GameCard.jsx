@@ -1,3 +1,4 @@
+import { getGameGenres } from '../utils/catalogHelpers';
 import GameImage from './GameImage';
 import { GenreBadge, RatingBadge, TagBadge } from './GameBadges';
 import { EditIcon, HeartIcon, InfoIcon, TrashIcon } from './Icon';
@@ -6,99 +7,123 @@ export default function GameCard({
   game,
   index = 0,
   isFavorite,
+  isAuthenticated = false,
   onToggleFavorite,
   onOpen,
   onEdit,
   onDelete,
 }) {
+  const genrePills = getGameGenres(game);
+  const visibleGenres = genrePills.slice(0, 2);
+  const extraGenreCount = Math.max(0, genrePills.length - visibleGenres.length);
+
   return (
     <article
-      className="game-card tilt-card group"
-      data-tilt
-      style={{ '--delay': `${Math.min(index, 11) * 40}ms` }}
+      className="game-card group"
+      style={{ '--delay': `${Math.min(index, 11) * 30}ms` }}
     >
-      <div className="cover cover-portrait">
-        <GameImage
-          src={game.cover}
-          alt={`Cover resmi ${game.title} (artwork lokal GAMEHUB)`}
-          variant="cover"
-          width="300"
-          height="450"
-        />
+      {/* Uniform 16:9 Steam Storefront Media */}
+      <div className="cover cover-wide relative">
+        <button
+          type="button"
+          onClick={() => onOpen(game.id)}
+          className="block h-full w-full text-left focus-visible:outline-none"
+          aria-label={`Buka detail ${game.title}`}
+        >
+          <GameImage
+            src={game.banner || game.cover}
+            alt={`Banner ${game.title} (artwork lokal GAMEHUB)`}
+            variant="wide"
+            width="460"
+            height="259"
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+        </button>
+
         <TagBadge tag={game.tag} />
         <RatingBadge rating={game.rating} source={game.ratingSource} />
-
-        <div className="cover-overlay">
-          <GameImage
-            src={game.capsule || game.banner}
-            alt=""
-            className="max-w-[170px] rounded-lg"
-            width="231"
-            height="87"
-          />
-          <p className="overlay-info">
-            {game.developer} · {game.platform}
-          </p>
-          <button type="button" className="btn btn-sm min-h-[44px]" onClick={() => onOpen(game.id)}>
-            LIHAT DETAIL
-          </button>
-        </div>
       </div>
 
       <div className="card-body">
-        <h3 className="card-title text-hub-text" title={game.title}>
-          {game.title}
-        </h3>
-        <div className="mt-1 flex items-center justify-between gap-2">
-          <GenreBadge>{game.genreLabel}</GenreBadge>
-          <span className="text-[0.68rem] font-semibold text-hub-muted">{game.sizeLabel}</span>
+        <button
+          type="button"
+          onClick={() => onOpen(game.id)}
+          className="text-left transition hover:text-hub-crimson"
+        >
+          <h3 className="card-title text-hub-text group-hover:text-hub-soft" title={game.title}>
+            {game.title}
+          </h3>
+        </button>
+
+        <p className="truncate text-[0.68rem] font-semibold text-hub-muted">
+          {game.developer} · {game.releaseDate}
+        </p>
+
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex flex-wrap items-center gap-1">
+            {visibleGenres.map((genreName) => (
+              <GenreBadge key={genreName}>{genreName}</GenreBadge>
+            ))}
+            {extraGenreCount > 0 ? (
+              <span className="rounded-full border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[0.6rem] font-bold text-hub-muted">
+                +{extraGenreCount}
+              </span>
+            ) : null}
+          </div>
+          <span className="shrink-0 text-[0.68rem] font-semibold text-hub-muted">
+            {game.sizeLabel}
+          </span>
         </div>
 
-        <p className="card-desc mt-2 line-clamp-2 text-xs leading-relaxed text-hub-muted">
+        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-hub-muted">
           {game.shortDescription || game.description}
         </p>
 
-        <div className="card-actions mt-4 flex items-center gap-2">
+        <div className="card-actions mt-auto flex items-center gap-1.5 pt-2.5">
           <button
             type="button"
-            className="btn btn-sm flex-1 min-h-[44px]"
+            className="btn btn-sm flex-1 min-h-[38px] !py-1.5"
             onClick={() => onOpen(game.id)}
           >
-            <InfoIcon size={14} />
+            <InfoIcon size={13} />
             DETAIL
           </button>
 
           <button
             type="button"
-            className="icon-btn"
+            className="icon-btn !h-[38px] !w-[38px] !min-h-[38px] !min-w-[38px]"
             onClick={() => onToggleFavorite(game.id)}
             aria-pressed={isFavorite}
-            aria-label={isFavorite ? `Hapus ${game.title} dari favorit` : `Tambahkan ${game.title} ke favorit`}
+            aria-label={
+              isFavorite
+                ? `Hapus ${game.title} dari favorit`
+                : `Tambahkan ${game.title} ke favorit`
+            }
           >
-            <HeartIcon size={17} filled={isFavorite} />
+            <HeartIcon size={16} filled={isFavorite} />
           </button>
 
-          {onEdit ? (
+          {isAuthenticated && onEdit ? (
             <button
               type="button"
-              className="icon-btn"
+              className="icon-btn !h-[38px] !w-[38px] !min-h-[38px] !min-w-[38px]"
               onClick={() => onEdit(game)}
               aria-label={`Ubah data ${game.title}`}
               title={`Edit ${game.title}`}
             >
-              <EditIcon size={16} />
+              <EditIcon size={15} />
             </button>
           ) : null}
 
-          {onDelete ? (
+          {isAuthenticated && onDelete ? (
             <button
               type="button"
-              className="icon-btn hover:!border-hub-error/70 hover:!bg-hub-error/15 hover:!text-red-200"
+              className="icon-btn !h-[38px] !w-[38px] !min-h-[38px] !min-w-[38px] hover:!border-hub-error/70 hover:!bg-hub-error/15 hover:!text-red-200"
               onClick={() => onDelete(game)}
               aria-label={`Hapus ${game.title}`}
               title={`Hapus ${game.title}`}
             >
-              <TrashIcon size={16} />
+              <TrashIcon size={15} />
             </button>
           ) : null}
         </div>

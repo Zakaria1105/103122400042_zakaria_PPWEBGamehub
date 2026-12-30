@@ -1,6 +1,6 @@
-# GAMEHUB — Fullstack PC Game Catalog (React + NestJS + PostgreSQL + Prisma ORM)
+# GAMEHUB — Fullstack PC Game Catalog (React + NestJS + PostgreSQL + Prisma + JWT Auth)
 
-Platform katalog game PC modern bertema **Dark Purple Immersive Gaming** yang mengintegrasikan frontend **React 19 + Vite 8 + Tailwind CSS 4** dengan backend **NestJS REST API + PostgreSQL + Prisma ORM** sesuai panduan **Tugas Bab 10 Pemrograman Web** (lanjutan dari proyek GAMEHUB Bab 2–9).
+Platform katalog game PC modern bertema **Obsidian Black + Crimson Red Liquid Glass** yang mengintegrasikan frontend **React 19 + Vite 8 + Tailwind CSS 4** dengan backend **NestJS REST API + PostgreSQL + Prisma ORM + JWT Auth & Keamanan Dasar** sesuai panduan **Tugas Pekan 11 Pemrograman Web** (lanjutan dari proyek GAMEHUB Bab 2–10).
 
 ---
 
@@ -8,7 +8,7 @@ Platform katalog game PC modern bertema **Dark Purple Immersive Gaming** yang me
 
 **GAMEHUB** menyediakan pengalaman eksplorasi dan pengelolaan katalog game PC yang sinematik, responsif (Desktop & Mobile), aksesibel, serta tersimpan secara **permanen di database PostgreSQL**:
 
-- **Desain UI/UX Dark Purple** berbasis riset **UI/UX Pro Max** (`design-system/gamehub/MASTER.md`, tipografi `Russo One` + `Chakra Petch`, target sentuh ≥ 44×44px, ikon SVG penuh tanpa emoji, dan kontras teks tinggi).
+- **Desain UI/UX Obsidian Crimson Liquid Glass** berbasis standar **UI/UX Pro Max** (glassmorphism refraktif dengan specular highlight, ambient crimson glow selektif, tipografi `Russo One` + `Chakra Petch`, target sentuh ≥ 44×44px, ikon SVG penuh tanpa emoji, dan kontras teks tinggi ≥ 4.5:1).
 - **Motion Storytelling** dengan *scroll progress energy trail*, *scroll-triggered reveal*, serta *velocity-reactive kinetic marquee* (`EnergyRibbon`) dengan dukungan penuh `prefers-reduced-motion` dan *cleanup* aman untuk React StrictMode.
 - **Backend NestJS + Prisma ORM + PostgreSQL** dengan model utama `Game` (30 field lengkap sesuai kontrak frontend), `PrismaModule` & `PrismaService` sebagai singleton provider via Dependency Injection, migrasi awal `init_games`, seeding otomatis 16 game awal berbasis `upsert`, operasi CRUD permanen (`this.prisma.game.*`), penanganan error Prisma (`P2025` → `404 NotFoundException`, `P2002` → `409 ConflictException`), validasi DTO berbasis `class-validator` + global `ValidationPipe`, serta endpoint statistik lanjutan `GET /games/stats`.
 - **Integrasi Frontend–Backend Fullstack** lengkap dengan modal **Kelola Game** (tambah, edit, dan konfirmasi hapus game langsung dari UI tanpa reload halaman) sambil mempertahankan seluruh fitur bawaan GAMEHUB (pencarian, filter 10 genre, sorting, favorit `localStorage`, featured slider, detail modal 3 tab, lightbox, rilis baru, pusat unduh artwork lokal, login & newsletter demo).
@@ -21,7 +21,7 @@ Platform katalog game PC modern bertema **Dark Purple Immersive Gaming** yang me
 | --- | --- |
 | UI Library | React 19 (JSX, Hooks, StrictMode) |
 | Build Tool | Vite 8 (`@vitejs/plugin-react`) |
-| Styling & Design System | Tailwind CSS 4 (`@tailwindcss/vite`) + CSS custom tokens Dark Purple |
+| Styling & Design System | Tailwind CSS 4 (`@tailwindcss/vite`) + CSS custom tokens Obsidian Crimson Liquid Glass |
 | Motion & Efek Presentasi | `motion-engine.js` (IntersectionObserver + rAF velocity marquee) & jQuery 4 (tilt 3D, parallax, smooth scroll) |
 | Klien API | Fetch API (`src/services/gamesApi.js` + `src/hooks/useGames.js`) |
 | Penyimpanan Browser | `localStorage` (`gamehub:favorites:v1`) untuk daftar favorit |
@@ -83,14 +83,17 @@ gamehub/
 │   ├── tsconfig.build.json
 │   └── README.md
 ├── design-system/
-│   └── gamehub/                          # Design System Dark Purple (UI/UX Pro Max)
+│   └── gamehub/                          # Design System tokens & referensi UI/UX Pro Max
 ├── docs/
 │   └── screenshots/
-│       ├── database/                     # Bukti PostgreSQL, migrasi & seed
-│       ├── backend/                      # Bukti terminal NestJS, build, test, restart
-│       ├── rest-client/                  # Bukti pengujian endpoint REST Client
-│       ├── frontend/                     # Tampilan Desktop & Mobile Dark Purple
-│       └── CHECKLIST.md                  # Daftar lengkap tangkapan layar Tugas Bab 10
+│       ├── week10/                       # Dokumentasi screenshot khusus Tugas Bab 10
+│       │   ├── database/                 # Bukti PostgreSQL, migrasi, seed, Prisma Studio & persistensi
+│       │   ├── rest-client/              # Bukti GET /games/stats & CRUD PostgreSQL
+│       │   └── frontend/                 # Tampilan Desktop (1440px) & Mobile (375px)
+│       ├── backend/                      # Arsip screenshot Bab 9 (tidak dihapus)
+│       ├── frontend/                     # Arsip screenshot Bab 9 (tidak dihapus)
+│       ├── rest-client/                  # Arsip screenshot Bab 9 (tidak dihapus)
+│       └── CHECKLIST.md                  # Daftar kelengkapan screenshot Tugas Bab 10
 ├── public/
 │   └── images/                           # Aset lokal WebP & fallback SVG
 ├── src/                                  # Frontend React 19 + Vite 8 + Tailwind CSS 4
@@ -172,14 +175,22 @@ npm test
 
 Base URL: `http://localhost:3001`
 
-| HTTP Method | Endpoint | Fungsi | Status Sukses | Status Error |
-| --- | --- | --- | --- | --- |
-| `GET` | `/games` | Mengambil seluruh daftar game dari PostgreSQL | `200 OK` | — |
-| `GET` | `/games/stats` | Statistik katalog (`count`, `aggregate`, `where`) | `200 OK` | — |
-| `GET` | `/games/:id` | Mengambil detail 1 game berdasarkan ID | `200 OK` | `404 Not Found` |
-| `POST` | `/games` | Menambahkan game baru ke PostgreSQL | `201 Created` | `400 Bad Request`, `409 Conflict` |
-| `PATCH` | `/games/:id` | Memperbarui sebagian/seluruh field game | `200 OK` | `400 Bad Request`, `404 Not Found`, `409 Conflict` |
-| `DELETE` | `/games/:id` | Menghapus game dari PostgreSQL | `200 OK` | `404 Not Found` |
+### Autentikasi & Profil (`/auth`)
+| HTTP Method | Endpoint | Akses | Fungsi | Status Sukses | Status Error |
+| --- | --- | --- | --- | --- | --- |
+| `POST` | `/auth/register` | Publik (Rate Limit 5/mnt) | Registrasi akun baru (`bcrypt` hash) + terbitkan JWT | `201 Created` | `400`, `409 Conflict`, `429` |
+| `POST` | `/auth/login` | Publik (Rate Limit 5/mnt) | Verifikasi `bcrypt.compare` & terbitkan `accessToken` JWT | `200 OK` | `400`, `401`, `429 Too Many Requests` |
+| `GET` | `/auth/me` | **Privat (`JwtAuthGuard`)** | Ambil profil user aktif (`Authorization: Bearer <token>`, alias `/auth/profile`) | `200 OK` | `401 Unauthorized` |
+
+### Katalog Game (`/games`)
+| HTTP Method | Endpoint | Akses | Fungsi | Status Sukses | Status Error |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | `/games` | Publik | Mengambil seluruh daftar game dari PostgreSQL | `200 OK` | — |
+| `GET` | `/games/stats` | Publik | Statistik katalog (`count`, `aggregate`, `where`) | `200 OK` | — |
+| `GET` | `/games/:id` | Publik | Mengambil detail 1 game berdasarkan ID | `200 OK` | `404 Not Found` |
+| `POST` | `/games` | **Privat (`JwtAuthGuard`)** | Menambahkan game baru ke PostgreSQL | `201 Created` | `400`, `401`, `409 Conflict` |
+| `PATCH` | `/games/:id` | **Privat (`JwtAuthGuard`)** | Memperbarui sebagian/seluruh field game | `200 OK` | `400`, `401`, `404`, `409` |
+| `DELETE` | `/games/:id` | **Privat (`JwtAuthGuard`)** | Menghapus game dari PostgreSQL | `200 OK` | `401`, `404 Not Found` |
 
 ### Contoh Respons `GET /games/stats` (Query Lanjutan — Nilai Tambah)
 Menggunakan Prisma `count()`, `count({ where })`, dan `aggregate({ _avg, _sum })`:
@@ -243,18 +254,62 @@ constructor(private readonly prisma: PrismaService) {}
 
 ---
 
-## 10. Dokumentasi Screenshot
+## 10. Dokumentasi Screenshot Bab 10
 
-Simpan tangkapan layar pengumpulan pada folder berikut (panduan rinci ada di [docs/screenshots/CHECKLIST.md](docs/screenshots/CHECKLIST.md)):
-- `docs/screenshots/database/` — Service PostgreSQL, database `gamehub_db`, tabel `Game`, hasil `prisma migrate dev` & `prisma db seed`.
-- `docs/screenshots/backend/` — Terminal NestJS aktif, hasil restart server, `npm run build`, dan `npm test`.
-- `docs/screenshots/rest-client/` — Request & response CRUD, `GET /games/stats`, bukti persistensi setelah restart, serta error 400/404/409.
-- `docs/screenshots/frontend/` — Tampilan **Desktop (1440px)** dan **Mobile (390px)** lengkap dengan tema Dark Purple dan operasi Kelola Game.
+Seluruh tangkapan layar **Tugas Bab 10** disimpan terpisah pada folder `docs/screenshots/week10/` (arsip screenshot Bab 9 tetap dipertahankan di `docs/screenshots/{backend,frontend,rest-client}/`). Daftar status lengkap dapat dilihat pada [docs/screenshots/CHECKLIST.md](docs/screenshots/CHECKLIST.md).
+
+### A. Tampilan Frontend — Desktop (`1440×900`) vs Mobile (`375×812`)
+
+Tema **Obsidian Black + Crimson Red Liquid Glass** terhubung langsung ke backend NestJS + PostgreSQL (`16` game hasil seed, status `API NESTJS AKTIF`, tanpa *horizontal overflow*):
+
+| Desktop (`1440×900`) — Hero & Liquid Glass Navbar | Mobile (`375×812`) — Responsif Tanpa Overflow |
+| --- | --- |
+| ![GAMEHUB Desktop 1440px](docs/screenshots/week10/frontend/01-desktop-1440.png) | ![GAMEHUB Mobile 375px](docs/screenshots/week10/frontend/02-mobile-375.png) |
+
+**Katalog Game Desktop (`1440×900`) — `API NESTJS AKTIF`, Filter Bar & Kartu Liquid Glass:**
+
+![GAMEHUB Desktop Catalog 1440px](docs/screenshots/week10/frontend/03-desktop-catalog-1440.png)
+
+### B. Database PostgreSQL, Migrasi, Seed & Persistensi (`docs/screenshots/week10/database/`)
+
+**Tabel `"Game"` di Prisma Studio (`gamehub_db` — 16 baris hasil seed):**
+
+![Prisma Studio Tabel Game](docs/screenshots/week10/database/02-prisma-table-game.png)
+
+- **Migrasi & Seed (`gamehub_db`, `prisma migrate dev`, `prisma db seed`):**
+  ![PostgreSQL Migrate & Seed](docs/screenshots/week10/database/01-postgres-migrate-seed.png)
+- **Bukti Persistensi Setelah Restart Server Backend:**
+  ![Persistensi Setelah Restart Server](docs/screenshots/week10/database/03-persistence-after-restart.png)
+
+### C. Pengujian REST Client (`docs/screenshots/week10/rest-client/`)
+
+- **Query Lanjutan `GET /games/stats` (`200 OK`):**
+  ![REST Client GET /games/stats](docs/screenshots/week10/rest-client/01-get-stats.png)
+- **Operasi CRUD terhadap PostgreSQL (`POST`, `PATCH`, `DELETE`):**
+  ![REST Client CRUD Prisma](docs/screenshots/week10/rest-client/02-crud-prisma.png)
 
 ---
 
-## 11. Batasan Demo
+## 11. Keamanan Dasar & Mitigasi Ancaman (Tugas Pekan 11)
 
-- **Login & Newsletter** masih berupa simulasi lokal (tanpa autentikasi nyata atau pengiriman email).
-- **Kelola Game (CRUD)** terbuka langsung untuk memudahkan pengujian tugas perkuliahan tanpa gerbang autentikasi palsu.
+### A. Implementasi JWT Auth & Password Hashing
+- **Database `User` (`backend/prisma/schema.prisma`)**: Tabel `users` menyimpan `id` (`cuid()`), `name`, `email` (`@unique`), `password` (hash `bcrypt`, bukan plaintext), `role`, `createdAt`, `updatedAt`.
+- **Hashing `bcrypt` (`backend/src/auth/auth.service.ts`)**: Saat `POST /auth/register`, password di-hash menggunakan `bcrypt.hash(password, 10)`. Saat `POST /auth/login`, kecocokan diverifikasi lewat `bcrypt.compare(...)`. Field `password` tidak pernah dikembalikan dalam response API berkat explicit Prisma `select` (`USER_SAFE_SELECT`).
+- **Penerbitan & Validasi JWT (`backend/src/auth/auth.module.ts`, `strategies/jwt.strategy.ts`, `guards/jwt-auth.guard.ts`)**: Login menerbitkan JWT (`accessToken`) bertanda tangan `JWT_SECRET` dengan masa berlaku `1d`. Frontend (`src/services/authApi.js`, `src/services/gamesApi.js`) menyertakan header `Authorization: Bearer <token>` pada akses endpoint privat (`/auth/me`, `POST /games`, `PATCH /games/:id`, `DELETE /games/:id`). Request tanpa token atau dengan token tidak valid otomatis ditolak `401 Unauthorized` oleh `JwtAuthGuard`.
+
+### B. Security Headers (`Helmet`) & Rate Limiting (`@nestjs/throttler`)
+- **Helmet (`backend/src/app.setup.ts`)**: Memasang header keamanan HTTP (`Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Strict-Transport-Security`) serta menyembunyikan header `X-Powered-By`.
+- **Rate Limiting (`backend/src/app.module.ts`, `backend/src/auth/auth.controller.ts`)**: `ThrottlerModule` + global `ThrottlerGuard` membatasi request umum (60 req/menit) dan membatasi ketat `POST /auth/login` serta `POST /auth/register` menjadi maksimal **5 percobaan per menit per IP**; percobaan ke-6 langsung mengembalikan **`429 Too Many Requests`**.
+
+### C. Mitigasi Ancaman Web (SQL Injection, XSS, CSRF)
+1. **SQL Injection**: Seluruh query database di `GamesService`, `AuthService`, dan `JwtStrategy` menggunakan **Prisma ORM** dengan *parameterized queries / prepared statements* bawaan (tidak ada konkatenasi string SQL mentah maupun `$queryRawUnsafe`), ditambah validasi ketat `ValidationPipe` (`whitelist: true`, `forbidNonWhitelisted: true`) + `class-validator` DTO sebelum data menyentuh database.
+2. **XSS (Cross-Site Scripting)**: Frontend React 19 secara otomatis melakukan *escaping* terhadap seluruh data teks yang dirender dalam JSX tanpa penggunaan `dangerouslySetInnerHTML`. Di sisi backend, `Helmet` menerapkan `Content-Security-Policy` (`default-src 'self'; script-src 'self'; object-src 'none'`) dan `X-Content-Type-Options: nosniff`, serta `CreateGameDto` menolak skema URL berbahaya (`javascript:`, `data:`, `vbscript:`) pada field gambar.
+3. **CSRF (Cross-Site Request Forgery)**: Autentikasi menggunakan **stateless JWT pada header `Authorization: Bearer <token>`**, bukan cookie sesi yang dikirim otomatis oleh browser pada request lintas situs (*cross-site*). Selain itu, `CORS` di `backend/src/app.setup.ts` membatasi origin, metode HTTP, dan header secara eksplisit melalui `CORS_ORIGIN`.
+
+---
+
+## 12. Batasan Demo
+
+- **Newsletter** masih berupa simulasi lokal (validasi frontend tanpa pengiriman email).
 - **Pusat Unduh Artwork** hanya mengunduh file gambar WebP lokal, bukan file instalasi game.
+- **Akun Seed Uji**: `admin@gamehub.local` / `Gamehub123!` (tersimpan sebagai hash `bcrypt` di tabel `users`, atau dapat mendaftar akun baru langsung lewat modal **Masuk → Daftar**).

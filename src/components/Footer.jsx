@@ -1,25 +1,25 @@
 import { GENRES } from '../data/games';
+import { GamepadIcon, PlusIcon, ShieldIcon, SparkleIcon, UserIcon } from './Icon';
 
 const QUICK_LINKS = [
-  { href: '#home', label: 'Beranda' },
-  { href: '#games', label: 'Katalog Game' },
-  { href: '#categories', label: 'Kategori' },
-  { href: '#new-releases', label: 'Rilis Baru' },
-  { href: '#gallery', label: 'Galeri' },
+  { href: '#home', label: 'Unggulan & Rekomendasi' },
+  { href: '#highlights', label: 'Rilis Baru & Populer' },
+  { href: '#categories', label: 'Kategori Genre' },
+  { href: '#games', label: 'Katalog Utama' },
+  { href: '#gallery', label: 'Galeri Gameplay' },
 ];
 
-const HELP_LINKS = [
-  { href: '#about', label: 'Tentang GAMEHUB' },
-  { href: '#download', label: 'Pusat aset gambar lokal' },
-  { href: '#newsletter', label: 'Newsletter demo' },
-];
-
-export default function Footer({ onSelectGenre }) {
+export default function Footer({ onSelectGenre, onOpenManage, onOpenLogin }) {
   return (
     <footer className="border-t border-hub-line bg-[#050407]">
-      <div className="hub-container grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.45fr_1fr_1fr_1fr]">
+      <div className="hub-container grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.95fr_1.1fr_1.35fr]">
+        {/* 1. Branding GAMEHUB */}
         <div>
-          <a className="logo inline-flex items-center gap-2.5" href="#home" aria-label="GAMEHUB beranda">
+          <a
+            className="logo inline-flex items-center gap-2.5"
+            href="#home"
+            aria-label="GAMEHUB beranda"
+          >
             <span className="logo-mark" aria-hidden="true">
               G
             </span>
@@ -27,22 +27,41 @@ export default function Footer({ onSelectGenre }) {
               GAME<span className="text-gradient">HUB</span>
             </span>
           </a>
-          <p className="mt-4 max-w-xs text-xs leading-relaxed text-hub-muted">
-            Katalog game PC fullstack dengan React, Tailwind CSS, dan backend NestJS + Prisma ORM
-            (PostgreSQL) bertema Obsidian Black &amp; Crimson Liquid Glass.
+          <p className="mt-3 max-w-xs text-xs leading-relaxed text-hub-muted">
+            Storefront katalog game PC modern untuk menjelajahi rilis pilihan, membandingkan
+            spesifikasi sistem, menyimpan daftar favorit, dan mengelola koleksi secara terpusat.
           </p>
-          <p className="editorial-note mt-3 block max-w-[290px]">
-            Proyek tugas PPWEB Bab 10. Data backend tersimpan permanen di PostgreSQL melalui Prisma
-            ORM; fitur login &amp; newsletter bersifat demo lokal.
-          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {onOpenManage ? (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm !px-3 !py-1.5 text-[0.66rem] min-h-[36px]"
+                onClick={onOpenManage}
+              >
+                <PlusIcon size={12} />
+                KELOLA KATALOG
+              </button>
+            ) : null}
+            {onOpenLogin ? (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm !px-3 !py-1.5 text-[0.66rem] min-h-[36px]"
+                onClick={onOpenLogin}
+              >
+                <UserIcon size={12} />
+                AKUN SAYA
+              </button>
+            ) : null}
+          </div>
         </div>
 
-        <nav aria-label="Tautan cepat">
+        {/* 2. Navigasi Storefront */}
+        <nav aria-label="Navigasi storefront">
           <h3 className="footer-title">Navigasi</h3>
           <ul className="mt-3 space-y-2">
             {QUICK_LINKS.map((link) => (
               <li key={link.href}>
-                <a className="footer-link inline-block" href={link.href} data-jq-scroll>
+                <a className="footer-link inline-block" href={link.href}>
                   {link.label}
                 </a>
               </li>
@@ -50,15 +69,16 @@ export default function Footer({ onSelectGenre }) {
           </ul>
         </nav>
 
-        <nav aria-label="Genre populer">
-          <h3 className="footer-title">Genre Populer</h3>
-          <ul className="mt-3 space-y-2">
-            {GENRES.slice(0, 5).map((g) => (
+        {/* 3. Pintasan Kategori Genre */}
+        <nav aria-label="Kategori populer">
+          <h3 className="footer-title">Kategori Populer</h3>
+          <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5">
+            {GENRES.slice(0, 8).map((g) => (
               <li key={g.id}>
                 <button
                   type="button"
                   className="footer-link text-left"
-                  onClick={() => onSelectGenre(g.id)}
+                  onClick={() => onSelectGenre?.(g.id)}
                 >
                   {g.label}
                 </button>
@@ -67,24 +87,39 @@ export default function Footer({ onSelectGenre }) {
           </ul>
         </nav>
 
-        <nav aria-label="Informasi">
-          <h3 className="footer-title">Informasi</h3>
-          <ul className="mt-3 space-y-2">
-            {HELP_LINKS.map((link) => (
-              <li key={link.href}>
-                <a className="footer-link inline-block" href={link.href} data-jq-scroll>
-                  {link.label}
-                </a>
-              </li>
-            ))}
+        {/* 4. Informasi Platform */}
+        <div>
+          <h3 className="footer-title">Informasi Platform</h3>
+          <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-hub-muted">
+            <li className="flex items-start gap-2">
+              <GamepadIcon size={14} className="mt-0.5 shrink-0 text-hub-crimson" />
+              <span>
+                <strong className="text-hub-text">Kurasi &amp; Spesifikasi PC:</strong> Informasi
+                minimum hingga rekomendasi lengkap dengan galeri resolusi tinggi.
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <SparkleIcon size={14} className="mt-0.5 shrink-0 text-hub-crimson" />
+              <span>
+                <strong className="text-hub-text">Asisten AI Pengisi Draf:</strong> Membantu
+                menyiapkan draf deskripsi game baru sebelum ditinjau dan disimpan.
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <ShieldIcon size={14} className="mt-0.5 shrink-0 text-hub-crimson" />
+              <span>
+                <strong className="text-hub-text">Akses Akun Terlindungi:</strong> Manajemen
+                katalog hanya tersedia bagi pengguna terautentikasi.
+              </span>
+            </li>
           </ul>
-        </nav>
+        </div>
       </div>
 
-      <div className="border-t border-hub-line py-5">
+      <div className="border-t border-hub-line py-4">
         <div className="hub-container flex flex-wrap items-center justify-between gap-2 text-xs text-hub-muted">
-          <p>© {new Date().getFullYear()} GAMEHUB · Fullstack React + NestJS + Prisma PostgreSQL.</p>
-          <p>Artwork game lokal · Hak cipta milik masing-masing publisher.</p>
+          <p>© 2026 GAMEHUB. Seluruh hak cipta dilindungi.</p>
+          <p>Seluruh merek dagang dan artwork game merupakan milik masing-masing publisher.</p>
         </div>
       </div>
     </footer>

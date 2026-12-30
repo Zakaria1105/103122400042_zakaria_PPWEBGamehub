@@ -1,0 +1,126 @@
+### GAMEHUB Pekan 11 — Pengujian JWT Auth + Keamanan Dasar (REST Client VS Code)
+### Pastikan PostgreSQL aktif, migrasi & seed sudah dijalankan, lalu nyalakan server:
+### cd backend && npm run start:dev
+
+@baseUrl = http://localhost:3001
+
+### ============================================================================
+### 1. REGISTRASI USER BARU (Password otomatis di-hash menggunakan bcrypt)
+### Harapan: 201 Created, mengembalikan accessToken & user tanpa field password
+### ============================================================================
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Zakaria Mahasiswa",
+  "email": "zakaria@gamehub.local",
+  "password": "PasswordKuat123!"
+}
+
+### ============================================================================
+### 2. LOGIN & PENERBITAN JWT (Respons berisi accessToken)
+### Harapan: 200 OK + accessToken + security headers Helmet (CSP, X-Content-Type-Options, dll.)
+### ============================================================================
+# @name loginRequest
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gamehub.local",
+  "password": "Gamehub123!"
+}
+
+### Simpan token otomatis dari response loginRequest untuk request privat di bawah
+@accessToken = {{loginRequest.response.body.accessToken}}
+
+### ============================================================================
+### 3. AKSES ENDPOINT PRIVAT DENGAN HEADER Authorization: Bearer <token>
+### Harapan: 200 OK, mengembalikan profil user tanpa password
+### ============================================================================
+GET {{baseUrl}}/auth/profile
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### ============================================================================
+### 4. AKSES ENDPOINT PRIVAT TANPA TOKEN (Uji JwtAuthGuard)
+### Harapan: 401 Unauthorized
+### ============================================================================
+GET {{baseUrl}}/auth/profile
+Accept: application/json
+
+### ============================================================================
+### 5. AKSES ENDPOINT PRIVAT DENGAN TOKEN TIDAK VALID (Uji JwtAuthGuard)
+### Harapan: 401 Unauthorized
+### ============================================================================
+GET {{baseUrl}}/auth/profile
+Authorization: Bearer token.palsu.tidakvalid
+Accept: application/json
+
+### ============================================================================
+### 6. UJI PROTEKSI CRUD TANPA TOKEN (POST /games)
+### Harapan: 401 Unauthorized
+### ============================================================================
+POST {{baseUrl}}/games
+Content-Type: application/json
+
+{
+  "title": "Game Tanpa Token",
+  "description": "Request ini harus ditolak 401 Unauthorized oleh JwtAuthGuard.",
+  "genres": ["Action"],
+  "developer": "Test Studio",
+  "releaseISO": "2025-01-01",
+  "rating": 4.5,
+  "sizeGB": 20
+}
+
+### ============================================================================
+### 7. UJI PROTEKSI CRUD DENGAN TOKEN VALID (POST -> PATCH -> DELETE /games)
+### Harapan: 201 Created / 200 OK
+### ============================================================================
+POST {{baseUrl}}/games
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Hollow Knight: Silksong",
+  "tagline": "Petualangan metroidvania cepat bersama Hornet.",
+  "description": "Sekuel penuh aksi dari Hollow Knight dengan pergerakan akrobatik dan pertarungan boss menantang.",
+  "genres": ["Action", "Adventure"],
+  "developer": "Team Cherry",
+  "publisher": "Team Cherry",
+  "releaseISO": "2025-09-04",
+  "platform": "Windows PC",
+  "rating": 4.9,
+  "sizeGB": 12,
+  "popularity": 94,
+  "tag": "BARU",
+  "isNew": true,
+  "isFeatured": true
+}
+
+###
+PATCH {{baseUrl}}/games/hollow-knight-silksong
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "rating": 5.0,
+  "tag": "TRENDING"
+}
+
+###
+DELETE {{baseUrl}}/games/hollow-knight-silksong
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### ============================================================================
+### 8. UJI RATE LIMITING LOGIN (Kirim berulang 6x dalam 1 menit -> 429 Too Many Requests)
+### Jalankan request di bawah 6 kali berturut-turut untuk melihat response 429!
+### ============================================================================
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gamehub.local",
+  "password": "PasswordSalahUntukUjiRateLimit!"
+}

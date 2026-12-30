@@ -7,6 +7,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -14,6 +15,8 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ALLOWED_GENRES } from '../entities/game.entity';
+
+const SAFE_ASSET_PATH_REGEX = /^(?!\s*(?:javascript|data|vbscript):).+$/i;
 
 /**
  * DTO untuk validasi request POST /games menggunakan class-validator.
@@ -112,14 +115,23 @@ export class CreateGameDto {
 
   @IsOptional()
   @IsString({ message: 'Path cover harus berupa teks.' })
+  @Matches(SAFE_ASSET_PATH_REGEX, {
+    message: 'Path cover tidak boleh menggunakan skema URL berbahaya.',
+  })
   cover?: string;
 
   @IsOptional()
   @IsString({ message: 'Path banner harus berupa teks.' })
+  @Matches(SAFE_ASSET_PATH_REGEX, {
+    message: 'Path banner tidak boleh menggunakan skema URL berbahaya.',
+  })
   banner?: string;
 
   @IsOptional()
   @IsString({ message: 'Path capsule harus berupa teks.' })
+  @Matches(SAFE_ASSET_PATH_REGEX, {
+    message: 'Path capsule tidak boleh menggunakan skema URL berbahaya.',
+  })
   capsule?: string;
 
   @IsOptional()

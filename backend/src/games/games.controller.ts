@@ -1,18 +1,20 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
-import { GamesService } from './games.service';
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateGameDto } from './dto/create-game.dto';
 import { UpdateGameDto } from './dto/update-game.dto';
+import { GamesService } from './games.service';
 
 /**
- * Controller tipis untuk resource /games.
- * Memanggil GamesService melalui Dependency Injection (constructor),
- * bukan membuat instance secara manual.
+ * Controller untuk resource /games.
+ * - Endpoint baca (GET /games, GET /games/stats, GET /games/:id) bersifat publik.
+ * - Endpoint mutasi (POST, PATCH, DELETE) dilindungi JwtAuthGuard (401 tanpa Bearer JWT valid).
  */
 @Controller('games')
 export class GamesController {
   constructor(private readonly gamesService: GamesService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard)
   create(@Body() createGameDto: CreateGameDto) {
     return this.gamesService.create(createGameDto);
   }
@@ -33,11 +35,13 @@ export class GamesController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard)
   update(@Param('id') id: string, @Body() updateGameDto: UpdateGameDto) {
     return this.gamesService.update(id, updateGameDto);
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard)
   remove(@Param('id') id: string) {
     return this.gamesService.remove(id);
   }

@@ -1,35 +1,21 @@
 import 'dotenv/config';
-import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { configureApp } from './app.setup';
+import { resolveServerPort, validateProductionEnv } from './config/env.validation';
 
 async function bootstrap() {
+  // Fail-fast pada mode production bila JWT_SECRET / DATABASE_URL / CORS_ORIGIN belum valid
+  validateProductionEnv();
+
   const app = await NestFactory.create(AppModule);
+  configureApp(app);
 
-  const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173,http://127.0.0.1:5173')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+  const host = (process.env.HOST || '0.0.0.0').trim();
+  const port = resolveServerPort(process.env.PORT);
 
-  app.enableCors({
-    origin: allowedOrigins,
-    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Accept'],
-  });
-
-  app.useGlobalPipes(
-    new ValidationPipe({
-      transform: true,
-      whitelist: true,
-      forbidNonWhitelisted: true,
-    }),
-  );
-
-  app.enableShutdownHooks();
-
-  const port = Number(process.env.PORT) || 3001;
-  await app.listen(port);
-  console.log(`GAMEHUB NestJS + Prisma backend berjalan di http://localhost:${port}`);
+  await app.listen(port, host);
+  console.log(`GAMEHUB API berjalan di http://${host}:${port} (NODE_ENV=${process.env.NODE_ENV || 'development'})`);
 }
 
 bootstrap();

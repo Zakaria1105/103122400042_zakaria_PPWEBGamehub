@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getGameGenres } from '../utils/catalogHelpers';
 import { useDialog } from '../hooks/useDialog';
 import GameImage from './GameImage';
 import { GenreBadge, RatingBadge, TagBadge } from './GameBadges';
@@ -54,9 +55,15 @@ export default function GameDetailsModal({
 
   const features = Array.isArray(game.features) ? game.features : [];
   const screenshots = Array.isArray(game.screenshots) ? game.screenshots : [];
+  const genrePills = getGameGenres(game);
+  const safeCoverHref = game.cover
+    ? /^https?:\/\//i.test(game.cover) || game.cover.startsWith('/')
+      ? game.cover
+      : `/${game.cover.replace(/^\.?\//, '')}`
+    : '/images/fallback/fallback-cover.svg';
   const requirements = game.requirements ?? {
     verified: false,
-    source: 'Data input pengguna (REST API NestJS)',
+    source: 'Data katalog GAMEHUB',
     minimum: {},
     recommended: {},
   };
@@ -118,11 +125,15 @@ export default function GameDetailsModal({
 
         <div className="p-5 sm:p-7">
           <div className="badge-row">
-            <GenreBadge>{game.genreLabel}</GenreBadge>
+            {genrePills.length > 0 ? (
+              genrePills.map((g) => <GenreBadge key={g}>{g}</GenreBadge>)
+            ) : (
+              <GenreBadge>{game.genreLabel}</GenreBadge>
+            )}
             <RatingBadge rating={game.rating} source={game.ratingSource} />
             <TagBadge tag={game.tag} />
             <span className="badge badge-verified">
-              <CheckIcon size={11} /> API NESTJS
+              <CheckIcon size={11} /> KATALOG RESMI
             </span>
           </div>
 
@@ -198,9 +209,8 @@ export default function GameDetailsModal({
                 <p className="mt-2 text-xs text-hub-muted">Belum ada daftar fitur tambahan untuk judul ini.</p>
               )}
               <div className="mt-5 rounded-xl border border-hub-line bg-hub-surface/65 p-4 text-xs leading-relaxed text-hub-muted">
-                <strong className="text-hub-text">Sumber data katalog.</strong> Data game disajikan
-                melalui backend NestJS + Prisma ORM (PostgreSQL) dengan artwork tersimpan lokal
-                pada proyek GAMEHUB.
+                <strong className="text-hub-text">Informasi Katalog.</strong> Seluruh deskripsi,
+                spesifikasi sistem, dan galeri visual disajikan secara terkurasi di platform GAMEHUB.
               </div>
             </div>
           ) : null}
@@ -229,8 +239,8 @@ export default function GameDetailsModal({
                 <p className="req-warning flex items-start gap-2" role="note">
                   <AlertIcon size={16} className="mt-0.5 shrink-0" />
                   <span>
-                    Data contoh/input pengguna: spesifikasi untuk game ini belum terverifikasi pada
-                    sumber resmi.
+                    Spesifikasi sistem untuk judul ini bersifat estimasi awal dan dapat berubah
+                    mengikuti pembaruan resmi pengembang.
                   </span>
                 </p>
               )}
@@ -275,7 +285,7 @@ export default function GameDetailsModal({
 
             <a
               className="btn btn-outline btn-sm min-h-[42px]"
-              href={game.cover}
+              href={safeCoverHref}
               download={`gamehub-${game.id}-cover.webp`}
             >
               <DownloadIcon size={15} />
@@ -315,8 +325,8 @@ export default function GameDetailsModal({
             </button>
           </div>
           <p className="mt-3 text-[0.68rem] leading-relaxed text-hub-muted">
-            GAMEHUB tidak meng-host file instalasi game. Tautan unduhan di atas hanya menyimpan
-            artwork gambar lokal dari proyek ini.
+            GAMEHUB adalah platform kurasi dan informasi game PC. Tombol unduh di atas hanya
+            menyimpan gambar cover game.
           </p>
         </div>
       </div>

@@ -1,0 +1,34 @@
+# Blueprint Deployment Render untuk Backend GAMEHUB (NestJS + Prisma + PostgreSQL)
+# Isi nilai variabel bertanda `sync: false` langsung melalui Dashboard Render -> Environment.
+services:
+  - type: web
+    name: gamehub-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    startCommand: npx prisma migrate deploy && npm run start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: APP_PUBLIC_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: AI_PROVIDER
+        value: gemini
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        value: gemini-2.5-flash
+      - key: AI_TIMEOUT_MS
+        value: "15000"

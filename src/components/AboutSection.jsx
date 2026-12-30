@@ -13,13 +13,13 @@ const FEATURES = [
   },
   {
     Icon: ServerIcon,
-    title: 'NESTJS REST API',
-    text: 'Ditenagai backend NestJS berarsitektur MVC (Module, Controller, Service, DTO & ValidationPipe) dengan operasi CRUD penuh.',
+    title: 'KELOLA KATALOG CEPAT',
+    text: 'Tambahkan, perbarui, dan kurasi daftar game PC secara real-time dengan dukungan Asisten AI Pengisi Draf.',
   },
   {
     Icon: ShieldIcon,
     title: 'AKSESIBEL & RESPONSIF',
-    text: 'Dirancang dengan standar UI/UX Pro Max: kontras Obsidian Crimson nyaman, navigasi keyboard, dan dukungan reduced-motion.',
+    text: 'Dirancang nyaman di desktop maupun mobile dengan kontras tinggi, navigasi keyboard, dan dukungan reduced-motion.',
   },
 ];
 

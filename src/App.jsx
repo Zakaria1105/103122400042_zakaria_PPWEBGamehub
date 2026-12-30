@@ -2,14 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import EnergyRibbon from './components/EnergyRibbon';
-import FeaturedGames from './components/FeaturedGames';
-import GameCatalog from './components/GameCatalog';
+import StatsStrip from './components/StatsStrip';
+import StoreHighlights from './components/StoreHighlights';
 import GameCategories from './components/GameCategories';
-import NewReleases from './components/NewReleases';
+import GameCatalog from './components/GameCatalog';
 import ScreenshotGallery from './components/ScreenshotGallery';
 import DownloadCenter from './components/DownloadCenter';
-import AboutSection from './components/AboutSection';
-import Newsletter from './components/Newsletter';
 import Footer from './components/Footer';
 import BackToTop from './components/BackToTop';
 import Toast from './components/Toast';
@@ -18,44 +16,22 @@ import GameManagerModal from './components/GameManagerModal';
 import DeleteConfirmModal from './components/DeleteConfirmModal';
 import LoginModal from './components/LoginModal';
 import ScreenshotLightbox from './components/ScreenshotLightbox';
+import { useAuth } from './hooks/useAuth';
 import { useFavorites } from './hooks/useFavorites';
 import { useGames } from './hooks/useGames';
 import { initJQueryEffects } from './scripts/jquery-effects';
 import { initMotionEngine } from './scripts/motion-engine';
-
-const SORTERS = {
-  popularity: (a, b) => (b.popularity ?? 0) - (a.popularity ?? 0),
-  rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.popularity ?? 0) - (a.popularity ?? 0),
-  newest: (a, b) => (b.releaseISO || '').localeCompare(a.releaseISO || ''),
-  oldest: (a, b) => (a.releaseISO || '').localeCompare(b.releaseISO || ''),
-  'size-asc': (a, b) => (a.sizeGB ?? 0) - (b.sizeGB ?? 0),
-  'size-desc': (a, b) => (b.sizeGB ?? 0) - (a.sizeGB ?? 0),
-};
-
-function matchesQuery(game, needle) {
-  if (!needle) return true;
-  const haystack = [
-    game.title,
-    game.genreLabel,
-    ...(game.genres ?? []),
-    game.developer,
-    game.publisher,
-    game.platform,
-    game.description,
-    game.shortDescription,
-    ...(game.features ?? []),
-    String(game.releaseYear ?? ''),
-    game.tag,
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
-  return haystack.includes(needle);
-}
+import {
+  matchesGenre,
+  matchesQuickFilter,
+  matchesSearchQuery,
+  sortGames,
+} from './utils/catalogHelpers';
 
 export default function App() {
   const {
     games,
+    stats,
     loading,
     mutating,
     error,
@@ -66,14 +42,23 @@ export default function App() {
     deleteGame,
   } = useGames();
 
+  const {
+    user,
+    isAuthenticated,
+    login,
+    register,
+    logout,
+    refreshProfile,
+  } = useAuth();
+
   const [query, setQuery] = useState('');
   const [genre, setGenre] = useState('Semua');
+  const [quickFilter, setQuickFilter] = useState('all'); // 'all' | 'new' | 'featured' | 'top-rated' | 'favorites'
   const [sort, setSort] = useState('popularity');
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [lightbox, setLightbox] = useState(null);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [manageModal, setManageModal] = useState(null); // { mode: 'create' | 'edit', game: null | Game }
+  const [authModal, setAuthModal] = useState(null);
+  const [manageModal, setManageModal] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [toast, setToast] = useState(null);
 
@@ -81,7 +66,6 @@ export default function App() {
   const { favoriteSet, count: favoriteCount, toggleFavorite, isFavorite, pruneFavorites } =
     useFavorites(validIds);
 
-  // Efek presentasi jQuery + Motion Engine terinspirasi Huggo (StrictMode-safe cleanup)
   useEffect(() => {
     const disposeJQuery = initJQueryEffects();
     const disposeMotion = initMotionEngine();
@@ -97,17 +81,91 @@ export default function App() {
     setToast({ id: Date.now(), message, tone });
   }, []);
 
-  const filteredGames = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const list = games.filter((game) => {
-      if (favoritesOnly && !favoriteSet.has(game.id)) return false;
-      if (genre !== 'Semua' && !(game.genres ?? []).includes(genre)) return false;
-      return matchesQuery(game, needle);
+  const openAuthModal = useCallback((options = {}) => {
+    setAuthModal({
+      mode: options.mode || 'login',
+      reason: options.reason || '',
+      pendingAction: options.pendingAction || null,
     });
+  }, []);
 
-    const sorter = SORTERS[sort] ?? SORTERS.popularity;
-    return list.sort((a, b) => sorter(a, b) || a.title.localeCompare(b.title));
-  }, [games, query, genre, sort, favoritesOnly, favoriteSet]);
+  const requireAuth = useCallback(
+    (action, reason) => {
+      if (isAuthenticated) {
+        action();
+        return;
+      }
+      notify('Masuk terlebih dahulu untuk mengelola katalog game.', 'info');
+      openAuthModal({
+        mode: 'login',
+        reason,
+        pendingAction: action,
+      });
+    },
+    [isAuthenticated, notify, openAuthModal],
+  );
+
+  const handleOpenCreate = useCallback(() => {
+    requireAuth(
+      () => setManageModal({ mode: 'create', game: null }),
+      'Masuk ke akun GAMEHUB untuk menambahkan game baru ke katalog.',
+    );
+  }, [requireAuth]);
+
+  const handleOpenEdit = useCallback(
+    (game) => {
+      requireAuth(
+        () => setManageModal({ mode: 'edit', game }),
+        `Masuk ke akun GAMEHUB untuk menyunting "${game.title}".`,
+      );
+    },
+    [requireAuth],
+  );
+
+  const handleOpenDelete = useCallback(
+    (game) => {
+      requireAuth(
+        () => setDeleteTarget(game),
+        `Masuk ke akun GAMEHUB untuk menghapus "${game.title}" dari katalog.`,
+      );
+    },
+    [requireAuth],
+  );
+
+  const handleAuthSuccess = useCallback(
+    (response, mode) => {
+      const pending = authModal?.pendingAction;
+      setAuthModal(null);
+      const displayName = response?.user?.name || 'Pengguna';
+      notify(
+        mode === 'register'
+          ? `Akun ${displayName} berhasil dibuat. Selamat datang di GAMEHUB!`
+          : `Selamat datang kembali, ${displayName}!`,
+        'success',
+      );
+      if (typeof pending === 'function') {
+        pending();
+      }
+    },
+    [authModal, notify],
+  );
+
+  const handleLogout = useCallback(() => {
+    logout();
+    setManageModal(null);
+    setDeleteTarget(null);
+    notify('Anda telah keluar dari akun GAMEHUB.', 'info');
+  }, [logout, notify]);
+
+  const filteredGames = useMemo(() => {
+    const matched = games.filter(
+      (game) =>
+        matchesQuickFilter(game, quickFilter, favoriteSet) &&
+        matchesGenre(game, genre) &&
+        matchesSearchQuery(game, query),
+    );
+    return sortGames(matched, sort);
+  }, [games, query, genre, quickFilter, sort, favoriteSet]);
 
   const selectedGame = useMemo(
     () => (selectedId ? games.find((g) => g.id === selectedId) ?? null : null),
@@ -141,14 +199,25 @@ export default function App() {
   const handleSelectGenre = useCallback(
     (nextGenre) => {
       setGenre(nextGenre);
-      setFavoritesOnly(false);
+      setQuickFilter('all');
+      scrollToCatalog();
+    },
+    [scrollToCatalog],
+  );
+
+  const handleSelectQuickFilter = useCallback(
+    (nextTab, nextSort = null) => {
+      setQuickFilter(nextTab);
+      if (nextTab === 'new') setSort('newest');
+      else if (nextTab === 'top-rated') setSort('rating');
+      else if (nextSort) setSort(nextSort);
       scrollToCatalog();
     },
     [scrollToCatalog],
   );
 
   const handleOpenFavorites = useCallback(() => {
-    setFavoritesOnly(true);
+    setQuickFilter('favorites');
     setGenre('Semua');
     setQuery('');
     scrollToCatalog();
@@ -157,8 +226,8 @@ export default function App() {
   const handleResetFilters = useCallback(() => {
     setQuery('');
     setGenre('Semua');
+    setQuickFilter('all');
     setSort('popularity');
-    setFavoritesOnly(false);
   }, []);
 
   const handleOpenLightbox = useCallback((images, index, title) => {
@@ -175,17 +244,34 @@ export default function App() {
 
   const handleSaveGame = useCallback(
     async (payload) => {
-      if (manageModal?.mode === 'edit' && manageModal.game) {
-        const updated = await updateGame(manageModal.game.id, payload);
-        setManageModal(null);
-        notify(`"${updated.title}" berhasil diperbarui melalui PATCH /games/${updated.id}.`, 'success');
-      } else {
-        const created = await createGame(payload);
-        setManageModal(null);
-        notify(`"${created.title}" berhasil ditambahkan melalui POST /games.`, 'success');
+      try {
+        if (manageModal?.mode === 'edit' && manageModal.game) {
+          const updated = await updateGame(manageModal.game.id, payload);
+          setManageModal(null);
+          notify(`"${updated.title}" berhasil diperbarui.`, 'success');
+        } else {
+          const created = await createGame(payload);
+          setManageModal(null);
+          setQuery('');
+          setGenre('Semua');
+          setQuickFilter('all');
+          notify(`"${created.title}" berhasil ditambahkan ke katalog.`, 'success');
+          scrollToCatalog();
+        }
+      } catch (err) {
+        if (err?.status === 401) {
+          setManageModal(null);
+          notify(err.message || 'Sesi Anda telah berakhir. Silakan masuk kembali.', 'error');
+          openAuthModal({
+            mode: 'login',
+            reason: 'Sesi Anda telah berakhir. Silakan masuk kembali untuk melanjutkan.',
+          });
+          return;
+        }
+        throw err;
       }
     },
-    [manageModal, createGame, updateGame, notify],
+    [manageModal, createGame, updateGame, notify, openAuthModal, scrollToCatalog],
   );
 
   const handleConfirmDelete = useCallback(async () => {
@@ -196,11 +282,20 @@ export default function App() {
       pruneFavorites(target.id);
       if (selectedId === target.id) setSelectedId(null);
       setDeleteTarget(null);
-      notify(`"${target.title}" berhasil dihapus melalui DELETE /games/${target.id}.`, 'success');
+      notify(`"${target.title}" berhasil dihapus dari katalog.`, 'success');
     } catch (err) {
-      notify(err.message || 'Gagal menghapus game dari backend.', 'error');
+      if (err?.status === 401) {
+        setDeleteTarget(null);
+        notify(err.message || 'Sesi Anda telah berakhir. Silakan masuk kembali.', 'error');
+        openAuthModal({
+          mode: 'login',
+          reason: 'Sesi Anda telah berakhir. Silakan masuk kembali untuk melanjutkan.',
+        });
+        return;
+      }
+      notify(err.message || 'Gagal menghapus game. Silakan coba lagi.', 'error');
     }
-  }, [deleteTarget, deleteGame, pruneFavorites, selectedId, notify]);
+  }, [deleteTarget, deleteGame, pruneFavorites, selectedId, notify, openAuthModal]);
 
   return (
     <div className="min-h-screen">
@@ -219,20 +314,50 @@ export default function App() {
         onSearchSubmit={scrollToCatalog}
         favoritesCount={favoriteCount}
         onOpenFavorites={handleOpenFavorites}
-        onOpenManage={() => setManageModal({ mode: 'create', game: null })}
-        onOpenLogin={() => setLoginOpen(true)}
+        onOpenManage={handleOpenCreate}
+        onOpenLogin={() => openAuthModal({ mode: 'login' })}
+        onLogout={handleLogout}
+        user={user}
+        isAuthenticated={isAuthenticated}
       />
 
       <main id="main" tabIndex={-1}>
         <HeroSection
           games={games}
+          loading={loading}
+          backendConnected={backendConnected}
+          isAuthenticated={isAuthenticated}
+          isFavorite={isFavorite}
+          onToggleFavorite={handleToggleFavorite}
           onOpenGame={setSelectedId}
-          onOpenManage={() => setManageModal({ mode: 'create', game: null })}
+          onOpenManage={handleOpenCreate}
+          onOpenAuth={() => openAuthModal({ mode: 'login' })}
+          onExploreCatalog={scrollToCatalog}
         />
 
         <EnergyRibbon />
 
-        <FeaturedGames games={games} onOpenGame={setSelectedId} />
+        <StatsStrip
+          stats={stats}
+          quickFilter={quickFilter}
+          favoriteCount={favoriteCount}
+          onSelectQuickFilter={handleSelectQuickFilter}
+        />
+
+        <StoreHighlights
+          games={games}
+          onOpenGame={setSelectedId}
+          isFavorite={isFavorite}
+          onToggleFavorite={handleToggleFavorite}
+          onViewNewReleases={() => handleSelectQuickFilter('new', 'newest')}
+          onViewTopRated={() => handleSelectQuickFilter('top-rated', 'rating')}
+        />
+
+        <GameCategories
+          games={games}
+          onSelectGenre={handleSelectGenre}
+          activeGenre={genre}
+        />
 
         <div className="section-divider-glow" aria-hidden="true" />
 
@@ -242,45 +367,39 @@ export default function App() {
           loading={loading}
           error={error}
           backendConnected={backendConnected}
+          isAuthenticated={isAuthenticated}
+          user={user}
+          onOpenAuth={() => openAuthModal({ mode: 'login' })}
           onReload={reload}
           query={query}
           onQueryChange={setQuery}
           genre={genre}
           onGenreChange={setGenre}
+          quickFilter={quickFilter}
+          onQuickFilterChange={(tab) => setQuickFilter(tab)}
           sort={sort}
           onSortChange={setSort}
-          favoritesOnly={favoritesOnly}
-          onToggleFavorites={() => setFavoritesOnly((current) => !current)}
           favoriteCount={favoriteCount}
           isFavorite={isFavorite}
           onToggleFavorite={handleToggleFavorite}
           onOpenGame={setSelectedId}
-          onOpenCreate={() => setManageModal({ mode: 'create', game: null })}
-          onEditGame={(game) => setManageModal({ mode: 'edit', game })}
-          onDeleteGame={(game) => setDeleteTarget(game)}
+          onOpenCreate={handleOpenCreate}
+          onEditGame={handleOpenEdit}
+          onDeleteGame={handleOpenDelete}
           onReset={handleResetFilters}
           totalCount={games.length}
         />
 
-        <GameCategories games={games} onSelectGenre={handleSelectGenre} activeGenre={genre} />
-
-        <NewReleases
-          games={games}
-          onOpenGame={setSelectedId}
-          isFavorite={isFavorite}
-          onToggleFavorite={handleToggleFavorite}
-        />
-
         <ScreenshotGallery games={games} onOpenLightbox={handleOpenLightbox} />
 
-        <DownloadCenter games={games} />
-
-        <AboutSection />
-
-        <Newsletter notify={notify} />
+        <DownloadCenter />
       </main>
 
-      <Footer onSelectGenre={handleSelectGenre} />
+      <Footer
+        onSelectGenre={handleSelectGenre}
+        onOpenManage={handleOpenCreate}
+        onOpenLogin={() => openAuthModal({ mode: 'login' })}
+      />
 
       <BackToTop />
 
@@ -292,8 +411,8 @@ export default function App() {
           isFavorite={isFavorite(selectedGame.id)}
           onToggleFavorite={handleToggleFavorite}
           onOpenLightbox={handleOpenLightbox}
-          onEdit={(game) => setManageModal({ mode: 'edit', game })}
-          onDelete={(game) => setDeleteTarget(game)}
+          onEdit={handleOpenEdit}
+          onDelete={handleOpenDelete}
         />
       ) : null}
 
@@ -304,6 +423,15 @@ export default function App() {
           initialGame={manageModal.game}
           submitting={mutating}
           onSubmit={handleSaveGame}
+          onAuthExpired={(message) => {
+            setManageModal(null);
+            notify(message || 'Sesi Anda telah berakhir. Silakan masuk kembali.', 'error');
+            openAuthModal({
+              mode: 'login',
+              reason:
+                'Sesi Anda telah berakhir. Silakan masuk kembali untuk menggunakan Asisten AI.',
+            });
+          }}
           onClose={() => setManageModal(null)}
         />
       ) : null}
@@ -328,7 +456,21 @@ export default function App() {
         />
       ) : null}
 
-      {loginOpen ? <LoginModal onClose={() => setLoginOpen(false)} /> : null}
+      {authModal ? (
+        <LoginModal
+          key={`${isAuthenticated ? 'auth' : 'guest'}-${authModal.mode}`}
+          onClose={() => setAuthModal(null)}
+          user={user}
+          isAuthenticated={isAuthenticated}
+          initialMode={authModal.mode}
+          reason={authModal.reason}
+          onLogin={login}
+          onRegister={register}
+          onLogout={handleLogout}
+          onRefreshProfile={refreshProfile}
+          onSuccess={handleAuthSuccess}
+        />
+      ) : null}
 
       <Toast toast={toast} onDismiss={dismissToast} />
     </div>
