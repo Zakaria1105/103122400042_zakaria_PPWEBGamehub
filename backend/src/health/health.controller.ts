@@ -2,12 +2,22 @@ import { Controller, Get } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 
 /**
- * Endpoint health check publik ringan untuk verifikasi server production (Render/Railway).
+ * Endpoint publik ringan untuk root URL dan health check production (Vercel / Render / Railway).
  * Tidak pernah mengekspos variabel lingkungan, kredensial, maupun informasi sensitif.
  */
-@Controller('health')
+@Controller()
 export class HealthController {
   @Get()
+  @SkipThrottle()
+  getRoot() {
+    return {
+      status: 'ok',
+      service: 'gamehub-api',
+      health: '/health',
+    };
+  }
+
+  @Get('health')
   @SkipThrottle()
   getHealth() {
     return {

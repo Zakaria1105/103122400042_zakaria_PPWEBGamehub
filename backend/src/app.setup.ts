@@ -6,7 +6,7 @@ import { parseCorsOrigins } from './config/env.validation';
  * Konfigurasi keamanan dasar, trust proxy, CORS lintas origin, dan global ValidationPipe.
  * Dipakai bersama oleh main.ts dan E2E test agar pipeline keamanan identik di lokal & production.
  */
-export function configureApp(app: INestApplication): void {
+export function applyAppSetup(app: INestApplication): void {
   // Aktifkan trust proxy agar @nestjs/throttler membaca IP klien asli di balik Render/Railway proxy
   const httpInstance = app.getHttpAdapter()?.getInstance?.();
   if (httpInstance && typeof httpInstance.set === 'function') {
@@ -74,3 +74,5 @@ export function configureApp(app: INestApplication): void {
 
   app.enableShutdownHooks();
 }
+
+export const configureApp = applyAppSetup;

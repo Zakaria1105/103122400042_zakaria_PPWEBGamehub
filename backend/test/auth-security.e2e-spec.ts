@@ -176,7 +176,14 @@ describe('GAMEHUB JWT Auth & Keamanan Dasar (E2E)', () => {
     await app.close();
   });
 
-  it('menyediakan endpoint publik GET /health tanpa membocorkan secret', async () => {
+  it('menyediakan endpoint publik GET / dan GET /health tanpa membocorkan secret', async () => {
+    const rootRes = await request(app.getHttpServer()).get('/').expect(200);
+    expect(rootRes.body).toEqual({
+      status: 'ok',
+      service: 'gamehub-api',
+      health: '/health',
+    });
+
     const res = await request(app.getHttpServer()).get('/health').expect(200);
 
     expect(res.body.status).toBe('ok');

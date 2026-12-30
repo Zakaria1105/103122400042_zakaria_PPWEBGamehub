@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { INITIAL_GAMES } from '../src/games/data/initial-games';
 
